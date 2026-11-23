@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -114,9 +115,23 @@ metadata:
             with self.subTest(old=old):
                 self.assert_contract_rejects(self.rendered.replace(old, new), message)
 
+    def with_replicas(self, count: int) -> str:
+        rendered, substitutions = re.subn(r"(?m)^  replicas: \d+$", f"  replicas: {count}", self.rendered)
+        self.assertEqual(substitutions, 1)
+        return rendered
+
+    def test_parked_and_running_replica_counts_are_accepted(self) -> None:
+        for count in (0, 1):
+            with self.subTest(count=count):
+                self.assertEqual(validator.validate_rendered(self.with_replicas(count)), self.pinned)
+
+    def test_more_than_one_sqlite_writer_is_rejected(self) -> None:
+        for count in (2, 10):
+            with self.subTest(count=count):
+                self.assert_contract_rejects(self.with_replicas(count), "single-replica SQLite")
+
     def test_sqlite_single_writer_guards_are_exact(self) -> None:
         mutations = (
-            ("replicas: 1", "replicas: 2", "single-replica SQLite"),
             ("type: Recreate", "type: RollingUpdate", "Recreate SQLite"),
             ("- ReadWriteOnce", "- ReadWriteMany", "RWO SQLite"),
             ("claimName: fest-compass-data", "claimName: other-data", "SQLite PVC mount"),

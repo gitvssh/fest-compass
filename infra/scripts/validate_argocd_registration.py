@@ -330,7 +330,9 @@ def validate_sqlite_and_deployment(resources: dict[tuple[str, str], str], *, rel
     deployment = resources[("Deployment", "fest-compass")]
     pvc = resources[("PersistentVolumeClaim", "fest-compass-data")]
 
-    require(deployment, r"^  replicas:\s*1$", "single-replica SQLite deployment")
+    # 0 is the parked state (docs/ops/park-and-resume.md); more than one replica
+    # would put a second writer on the RWO SQLite volume.
+    require(deployment, r"^  replicas:\s*[01]$", "single-replica SQLite deployment (0 when parked, never above 1)")
     require(deployment, r"^  strategy:\s*\n    type:\s*Recreate$", "Recreate SQLite deployment")
     require(pvc, r"^  accessModes:\s*\n  - ReadWriteOnce$", "RWO SQLite volume")
     require(pvc, r"^      storage:\s*1Gi$", "SQLite PVC size")
