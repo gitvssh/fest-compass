@@ -11,15 +11,7 @@ resources:
 images:
   - name: registry.damecasol.com/fest-compass/web
     newName: registry.damecasol.com/fest-compass/web
-    digest: sha256:29969b09f5af9d1c917468db53ba4338d44720c39a2cbbf368168ce09f2caa27
-
-# Parked on 2026-11-23 (HLG-126): production runs no pod until the owner turns
-# it back on. The PVC, Secrets, Service, HTTPRoute and the image pin all stay.
-# To resume, delete this block (the base declares one replica) and follow
-# docs/ops/park-and-resume.md.
-replicas:
-  - name: fest-compass
-    count: 0
+    digest: sha256:832567d8eb8d5bf51d57d78a09096ca53e75ed12a72f2ebe78fb594f3d633a63
 
 patches:
   - target:
@@ -31,4 +23,4 @@ patches:
       - op: add
         path: /spec/template/metadata/annotations
         value:
-          observability.damecasol.com/service-version: sha256:29969b09f5af9d1c917468db53ba4338d44720c39a2cbbf368168ce09f2caa27
+          observability.damecasol.com/service-version: sha256:832567d8eb8d5bf51d57d78a09096ca53e75ed12a72f2ebe78fb594f3d633a63
