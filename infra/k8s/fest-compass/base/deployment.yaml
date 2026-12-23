@@ -118,7 +118,8 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 60
             timeoutSeconds: 5
-            failureThreshold: 3
+            # A restart replays the stored records for about 4 minutes before the first heartbeat.
+            failureThreshold: 10
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
