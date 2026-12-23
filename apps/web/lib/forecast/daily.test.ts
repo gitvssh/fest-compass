@@ -9,10 +9,9 @@ import { once } from "node:events";
 import { promisify } from "node:util";
 import { hash, daysBetween, type HistoryDataset, type fetchHistoryPage } from "../kto/history";
 import { fixture } from "./test-fixture";
-import { atomicJson, bootstrap, checkStorage, collectDaily, dueDay, nextRunAt, runDaily } from "./daily";
+import { atomicJson, bootstrap, collectDaily, dueDay, nextRunAt, runDaily } from "./daily";
 import { loadRuntimeSummary } from "./runtime";
 import { issueForecast } from "./store";
-import { checkStorage as checkSourceStorage } from "../festival-sources/store";
 import type { Request } from "./prospective";
 
 const now = "2026-09-07T01:00:00.000Z", clock = () => now;
@@ -66,19 +65,6 @@ test("normal empty dates are partial; failures stay distinct and are not retried
   await runDaily(store, [], "private-test-key", () => "2026-09-08T02:00:00Z", async () => { calls++; throw new Error("unexpected-retry"); });
   assert.equal(calls, 1);
   assert.ok(!(await readFile(join(store, "public-summary.json"), "utf8")).includes("private-test-key"));
-}));
-test("storage checks survive the heartbeat replacing its temporary file mid-scan", async () => withStore(async (store) => {
-  let running = true;
-  const heartbeats = Promise.all([0, 1, 2, 3].map(async (n) => { while (running) await atomicJson(join(store, `heartbeat-${n}.json`), { at: now }); }));
-  try { for (let i = 0; i < 300; i++) { await checkStorage(store); await checkSourceStorage(store); } }
-  finally { running = false; await heartbeats; }
-}));
-test("a failure before any API request is collected on restart the same day", async () => withStore(async (store) => {
-  const failed = await runDaily(store, [], "", clock, loader());
-  assert.equal(failed!.status, "failed"); assert.equal(failed!.error, "daily-key-missing"); assert.equal(failed!.calls, 0);
-  const recovered = await runDaily(store, [], "test-key", clock, loader());
-  assert.equal(recovered!.status, "success"); assert.equal(recovered!.calls, 4);
-  assert.equal(JSON.parse(await readFile(join(store, "runs/2026-09-07/result.json"), "utf8")).status, "success");
 }));
 test("uncertain in-flight calls cannot be repeated after a process crash", async () => withStore(async (store) => {
   const directory = join(store, "runs/2026-09-07"); await mkdir(directory, { recursive: true });

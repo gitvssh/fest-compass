@@ -48,6 +48,7 @@ COPY --from=builder --chown=node:node /app/.next/festival-source-worker.cjs ./fe
 COPY --from=builder --chown=node:node /app/.next/collect-festival-sources.cjs ./collect-festival-sources.cjs
 COPY --chown=node:node data/forecast-seed.json.gz data/forecast-plan.json data/calendar-trial-plan.json ./data/
 COPY --chmod=0555 --chown=node:node docker/forecast-worker.sh ./scripts/forecast-worker.sh
+COPY --chmod=0444 --chown=node:node docker/forecast-supervisor.cjs ./scripts/forecast-supervisor.cjs
 COPY --chmod=0555 --chown=node:node docker/festival-source-worker.sh ./scripts/festival-source-worker.sh
 COPY --from=builder --chown=node:node /app/prisma/schema.prisma ./prisma/schema.prisma
 COPY --from=builder --chown=node:node /app/prisma/migrations ./prisma/migrations
