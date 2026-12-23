@@ -54,12 +54,16 @@ export async function catalogue(store: string): Promise<{ refs: SnapshotRef[]; d
   }
   return { refs, datasets: await loadSnapshots(store, refs) };
 }
+/** The heartbeat renames its temporary file every 30s, so a listed file may be gone before it is measured. */
+async function sizeOf(path: string): Promise<number> {
+  try { return (await stat(path)).size; } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0; throw error; }
+}
 async function storedBytes(directory: string): Promise<number> {
   let total = 0;
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isSymbolicLink()) throw new Error("daily-store-symlink");
     if (entry.isDirectory()) total += await storedBytes(join(directory, entry.name));
-    else total += (await stat(join(directory, entry.name))).size;
+    else total += await sizeOf(join(directory, entry.name));
   }
   return total;
 }
@@ -131,7 +135,9 @@ export async function runDaily(store: string, requests: Request[], key: string, 
   const directory = join(store, "runs", date), resultPath = join(directory, "result.json");
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const existing = await jsonOrNull<DailyResult>(resultPath);
-  if (existing) { await publishDailySummary(store, requests, existing, clock(), trialPlan); return existing; }
+  // A run that failed before its first API request spent nothing, so a restart may still collect that day.
+  const unspent = existing?.status === "failed" && existing.calls === 0;
+  if (existing && !unspent) { await publishDailySummary(store, requests, existing, clock(), trialPlan); return existing; }
   let error: string | null = null, snapshot: SnapshotRef | null = null, calls = 0, partial = false;
   try {
     await checkStorage(store);

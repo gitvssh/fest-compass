@@ -59,11 +59,15 @@ export async function writeChecked(path: string, payload: unknown) {
   await writeAtomic(path, `${JSON.stringify({ schemaVersion: 1, checksum: sha256(JSON.stringify(payload)), payload })}\n`);
 }
 
+/** Heartbeat and cache writes rename temporary files, so a listed file may be gone before it is measured. */
+async function sizeOf(path: string): Promise<number> {
+  try { return (await stat(path)).size; } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0; throw error; }
+}
 async function storedBytes(directory: string): Promise<number> {
   let total = 0;
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isSymbolicLink()) throw new Error("sources-store-symlink");
-    total += entry.isDirectory() ? await storedBytes(join(directory, entry.name)) : (await stat(join(directory, entry.name))).size;
+    total += entry.isDirectory() ? await storedBytes(join(directory, entry.name)) : await sizeOf(join(directory, entry.name));
   }
   return total;
 }
