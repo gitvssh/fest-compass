@@ -11,7 +11,7 @@ resources:
 images:
   - name: registry.damecasol.com/fest-compass/web
     newName: registry.damecasol.com/fest-compass/web
-    digest: sha256:832567d8eb8d5bf51d57d78a09096ca53e75ed12a72f2ebe78fb594f3d633a63
+    digest: sha256:83a82dfb3431d2ded6418ac174f994d07b45e8572fda21a8cf996c2210b61b66
 
 patches:
   - target:
@@ -23,4 +23,4 @@ patches:
       - op: add
         path: /spec/template/metadata/annotations
         value:
-          observability.damecasol.com/service-version: sha256:832567d8eb8d5bf51d57d78a09096ca53e75ed12a72f2ebe78fb594f3d633a63
+          observability.damecasol.com/service-version: sha256:83a82dfb3431d2ded6418ac174f994d07b45e8572fda21a8cf996c2210b61b66
