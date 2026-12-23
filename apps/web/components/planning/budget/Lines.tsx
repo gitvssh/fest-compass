@@ -12,7 +12,7 @@ import { EvidenceView } from "../EvidenceView";
 export function BudgetLines({ budget: b, draft: d, option: o, change }: { budget: Budget; draft: PlanDraft; option: Option; change: (b: Budget) => void }) {
   const [opened, setOpened] = useState("");
   return <section className="region-card space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-extrabold">지출 항목 산출</h3><button className="region-button" disabled={b.lines.length >= 100} onClick={() => { const l = newBudgetLine(d.year); change({ ...b, lines: [...b.lines, l], expensesComplete: false }); setOpened(l.id); }}>지출 항목 추가</button></div>
-    <p className="text-sm leading-6 text-muted">수량×단가 또는 수량×기간×기간당 단가를 선택합니다. 기간이 포함된 견적에는 기간을 다시 곱하지 않습니다. 단위는 원이며 빈칸은 미산정, 0은 명시적 0원입니다.</p>
+    <p className="text-sm leading-6 text-muted">수량×단가 또는 수량×기간×기간당 단가 중 산출 방식을 선택합니다. 기간이 이미 포함된 견적에는 기간을 다시 곱하지 않습니다. 단위는 원이며, 비워 두면 미산정으로 처리되므로 실제로 비용이 없는 항목만 0을 입력합니다.</p>
     {b.lines.map((l, i) => {
       const set = (patch: Partial<BudgetLine>) => change({ ...b, lines: b.lines.map(x => x.id === l.id ? { ...l, ...patch } : x) });
       const calc = lineAmount(l), c = l.classification;
@@ -31,7 +31,7 @@ export function BudgetLines({ budget: b, draft: d, option: o, change }: { budget
           <Field label="분류 지침명·버전·출처" value={c.guideline} onChange={guideline => set({ classification: { ...c, guideline, status: "unknown", date: "" } })} /><Select label="분류 검토 상태" value={c.status} onChange={status => set({ classification: { ...c, status: status as typeof c.status } })} options={{ unknown: "재확인 필요", reviewed: "원문 확인 기록" }} /><Field label="분류 확인일" type="date" value={c.date} onChange={date => set({ classification: { ...c, date } })} />
         </div><p className="mt-3 text-sm">현재 사업연도 {d.year}년 · 원문 적용 연도 {c.year || "미정"}년 · {c.status === "reviewed" && c.year === String(d.year) ? "해당 연도 확인 기록 있음" : "재확인 필요"}</p></details>
         <details><summary className="cursor-pointer font-bold">보관 근거·준비 과제 연결</summary><p className="my-3 text-xs">기획 후보에서 연결한 자료의 사본을 사용합니다. 과제 연결만으로 완료·외부 확인 상태를 바꾸지 않습니다.</p><div className="space-y-2">{d.evidence.map(e => <Check key={e.key} label={`근거: ${e.value.title}`} checked={l.evidenceKeys.includes(e.key)} onChange={yes => set({ evidenceKeys: yes ? [...l.evidenceKeys, e.key] : l.evidenceKeys.filter(k => k !== e.key) })} />)}{!d.evidence.length && <p className="text-sm text-muted">후보 작성에서 자료를 연결한 뒤 선택할 수 있습니다.</p>}{o.tasks.map(t => <Check key={t.id} label={`준비 과제: ${t.title || "이름 미정"} · ${taskStatus(o, t).stale ? "재확인 필요" : t.owner || "담당 미정"}`} checked={l.taskIds.includes(t.id)} onChange={yes => set({ taskIds: yes ? [...l.taskIds, t.id] : l.taskIds.filter(id => id !== t.id) })} />)}{l.evidenceKeys.map(k => { const e = d.evidence.find(e => e.key === k); return e ? <details key={k}><summary className="cursor-pointer font-bold text-blue">연결한 예산 근거: {e.value.title}</summary><EvidenceView source={e} /></details> : null; })}</div></details>
-        <button className="region-button" onClick={() => change({ ...b, lines: b.lines.filter(x => x.id !== l.id), expensesComplete: false })}>이 지출 항목 제외</button></fieldset>
+        <button className="region-button" onClick={() => change({ ...b, lines: b.lines.filter(x => x.id !== l.id), expensesComplete: false })}>이 지출 항목 삭제</button></fieldset>
       </details>;
     })}
     {!b.lines.length && <p className="text-sm text-muted">아직 산출 항목이 없습니다.</p>}

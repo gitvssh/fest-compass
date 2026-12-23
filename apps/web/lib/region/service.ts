@@ -16,8 +16,8 @@ export const resourceMaxPages = (kind: Query["kind"]) => kind === "15" ? 6 : 20;
 /** Public ResourceResult.message wording. Internal failure reasons (caps, verification rules, provider errors) never reach it. */
 export const RESOURCE_MESSAGES = {
   complete: "등록된 관광정보",
-  empty: "이 조건에 등록된 관광정보가 없어요.",
-  unavailable: "관광정보 목록을 불러오지 못했어요. 잠시 후 다시 조회해 주세요.",
+  empty: "선택한 조건에 등록된 관광정보가 없습니다. 지역이나 자료 종류, 조회 기간을 바꿔 다시 조회해 보세요.",
+  unavailable: "관광정보 목록을 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.",
 } as const satisfies Record<ResourceResult["status"], string>;
 /**
  * Whole-list collection: every page must report the same total within the cap, carry exactly the expected row count,
@@ -30,18 +30,18 @@ export async function collectResources(q: Query, load: PageLoader, now = () => n
   try {
     for (let page = 1; page <= maxPages; page++) {
       const result = await load(page); pages++;
-      if (!Number.isSafeInteger(result.total) || result.total < 0 || (total !== null && total !== result.total)) throw new Error("조회 중 전체 건수가 변경되어 부분 자료를 표시하지 않았습니다.");
+      if (!Number.isSafeInteger(result.total) || result.total < 0 || (total !== null && total !== result.total)) throw new Error("조회하는 동안 전체 건수가 바뀌어 불완전한 목록을 표시하지 않았습니다. 잠시 후 다시 조회해 주세요.");
       total = result.total;
-      if (total > cap) throw new Error(`한 지역 ${cap.toLocaleString("ko-KR")}건 조회 한도를 넘어 전체 자료를 확보하지 못했습니다.`);
-      if (result.rows.length !== Math.min(RESOURCE_PAGE_SIZE, Math.max(0, total - items.length))) throw new Error("페이지가 누락되어 부분 자료를 표시하지 않았습니다.");
+      if (total > cap) throw new Error(`한 지역의 조회 한도(${cap.toLocaleString("ko-KR")}건)를 넘어 전체 목록을 불러오지 못했습니다. 다른 자료 종류를 선택해 조회해 보세요.`);
+      if (result.rows.length !== Math.min(RESOURCE_PAGE_SIZE, Math.max(0, total - items.length))) throw new Error("공공데이터 일부가 누락되어 불완전한 목록을 표시하지 않았습니다. 잠시 후 다시 조회해 주세요.");
       for (const row of result.rows) {
         const item = mapResource(row, q);
-        if (ids.has(item.id)) throw new Error("중복 항목이 있어 전체 조회를 확인하지 못했습니다.");
+        if (ids.has(item.id)) throw new Error("공공데이터에 중복된 항목이 있어 목록을 표시하지 않았습니다. 잠시 후 다시 조회해 주세요.");
         ids.add(item.id); items.push(item);
       }
       if (items.length === total) { const status = total ? "complete" : "empty"; return { status, message: RESOURCE_MESSAGES[status], items, total, pages, source: SOURCE, collectedAt: now() }; }
     }
-    throw new Error("전체 페이지를 확보하지 못했습니다.");
+    throw new Error("공공데이터 목록을 끝까지 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.");
   } catch {
     return { status: "unavailable", message: RESOURCE_MESSAGES.unavailable, items: [], total: null, pages, source: SOURCE, collectedAt: now() };
   }
@@ -55,9 +55,9 @@ async function getResources(q: Query): Promise<ResourceResult> {
   const existing = cache.get(key); if (existing && existing.expires > Date.now()) return existing.value;
   const value = collectResources(q, async page => {
     const secret = process.env.TOUR_API_KEY?.trim();
-    if (!secret) throw new Error("공공데이터 연결이 준비되지 않았습니다. 보관 방문 자료는 계속 조회할 수 있습니다.");
+    if (!secret) throw new Error("현재 공공데이터 연결이 준비되지 않아 관광정보 목록을 불러올 수 없습니다. 보관된 일별 방문 자료는 계속 조회할 수 있습니다.");
     if (Date.now() - windowStart > 600_000) { calls = 0; windowStart = Date.now(); }
-    if (calls >= 100 || active >= 4) throw new Error("공공데이터 조회가 많습니다. 잠시 후 다시 조회하세요.");
+    if (calls >= 100 || active >= 4) throw new Error("일시적으로 조회 요청이 많습니다. 잠시 후 다시 조회해 주세요.");
     calls++; active++;
     try {
       let decoded = secret; try { decoded = decodeURIComponent(secret); } catch { /* raw key */ }
@@ -72,7 +72,7 @@ async function getResources(q: Query): Promise<ResourceResult> {
       const wire = parseKtoWire(raw);
       if (wire.contractError || !isKtoSuccessCode(wire.resultCode) || wire.totalCount === null || wire.pageNo !== page) throw new Error();
       return { total: wire.totalCount, rows: wire.items };
-    } catch { throw new Error("공공데이터 응답을 확인하지 못했습니다. 다시 조회하세요."); }
+    } catch { throw new Error("공공데이터를 정상적으로 불러오지 못했습니다. 잠시 후 다시 조회해 주세요."); }
     finally { active--; }
   });
   if (cache.size >= 100) cache.delete(cache.keys().next().value!);
@@ -104,6 +104,6 @@ async function historyDatasets() {
 }
 export async function getRegionData(q: Query): Promise<RegionResult> {
   const [resources, history] = await Promise.all([getResources(q), historyDatasets()]);
-  const warning = q.province === "44" && q.district === "230" ? history.warning : "지역별 보관본에서 조회합니다. 실제 확보 기간·날짜별 수집 시각을 확인하세요.";
+  const warning = q.province === "44" && q.district === "230" ? history.warning : "지역별로 보관된 자료를 조회합니다. 자료가 확보된 기간과 날짜별 수집 시각을 확인해 주세요.";
   return { query: q, region: regionOf(q), resources, history: selectHistory(q, history.datasets, warning) };
 }

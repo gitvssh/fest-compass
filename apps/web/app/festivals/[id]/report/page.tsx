@@ -58,15 +58,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     <div>
       <div className="no-print"><FestivalNav festival={festival} current="report" /></div>
       <article className="report-sheet rounded-3xl bg-white p-8 shadow-card">
-        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue">사후 운영 리포트 초안</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue">사후 운영 보고서 초안</p>
         <h1 className="mt-2 text-3xl font-extrabold">{festival.name}</h1>
         <p className="text-sm text-muted">
-          계산 결과는 아래 입력 스냅샷과 공식으로 재현할 수 있습니다. 확인되지 않은 값은 0으로 바꾸지 않고 "없음"으로 남깁니다.
+          계산 결과는 아래에 기록된 입력값과 계산식으로 다시 검증할 수 있습니다. 확인되지 않은 값은 0으로 바꾸지 않고 "없음"으로 남깁니다.
         </p>
 
         <section className="mt-6">
-          <h2 className="mb-2 text-lg font-extrabold">1. 근거 스냅샷</h2>
-          <p className="mb-3 text-xs text-muted">현재 스냅샷과 보고서 계산에서 제외된 과거 스냅샷을 분리합니다.</p>
+          <h2 className="mb-2 text-lg font-extrabold">1. 조회한 근거 자료</h2>
+          <p className="mb-3 text-xs text-muted">현재 적용된 조회 기록과 보고서 계산에서 제외한 이전 조회 기록을 구분해 보여줍니다.</p>
           {currentSnapshots.length ? (
             <ul className="space-y-2 text-sm">
               {currentSnapshots.map((snapshot) => <SnapshotReportRow key={snapshot.id} snapshot={snapshot} />)}
@@ -132,7 +132,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                 <ReportValue label="승인자" value={rule?.approver ?? "없음"} />
               </dl>
               <p className={`mt-2 text-xs font-bold ${maxResult?.safetyEnabled ? "text-teal" : "text-coral"}`}>
-                안전 관련 계산 {maxResult?.safetyEnabled ? "활성" : "비활성"}
+                승인 수용량 대비 점유율 계산 {maxResult?.safetyEnabled ? "적용됨" : "미적용(승인 수용량·근거 미확인)"}
               </p>
             </article>
 

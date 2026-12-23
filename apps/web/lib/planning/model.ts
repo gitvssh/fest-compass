@@ -43,8 +43,8 @@ export function connectEvidence(d: PlanDraft, optionId: string, source: SourceCo
   const next = copy(d), option = next.options.find(o => o.id === optionId);
   if (!option) throw new Error("연결할 후보를 먼저 선택하세요.");
   const existing = next.evidence.find(e => e.key === source.key);
-  if (existing && JSON.stringify(existing) !== JSON.stringify(source)) throw new Error("같은 근거 식별자의 내용이 다릅니다. 기존 사본을 확인하세요.");
-  if (option.links.some(l => l.sourceKey === source.key && l.field === field)) throw new Error("이 근거가 해당 판단 항목에 이미 연결되어 있습니다.");
+  if (existing && JSON.stringify(existing) !== JSON.stringify(source)) throw new Error("이미 담아 둔 같은 근거 자료와 내용이 다릅니다. 기존에 연결된 자료를 먼저 확인해 주세요.");
+  if (option.links.some(l => l.sourceKey === source.key && l.field === field)) throw new Error("이 근거 자료는 해당 판단 항목에 이미 연결되어 있습니다.");
   if (!existing) next.evidence.push(copy(source));
   option.links.push({ sourceKey: source.key, field, reason }); return next;
 }
@@ -79,7 +79,7 @@ export function optionIssues(o: Option): string[] {
   for (const [k, label] of [["theme", "주제"], ["item", "아이템"], ["audience", "참여 대상"], ["venue", "장소"]] as const) if (!o[k].trim()) issues.push(`${label} 미정`);
   if (!o.periods.event.start || !o.periods.event.end) issues.push("행사 기간 미정");
   if (o.decision !== "undecided" && !o.reason.trim()) issues.push("선택·제외 이유 미입력");
-  if (!o.links.length) issues.push("연결한 자료 없음 · 담당자 가정 단계");
+  if (!o.links.length) issues.push("연결한 근거 자료 없음(담당자 가정 단계)");
   for (const s of Object.keys(STAGES) as Stage[]) {
     const check = currentCheck(o, s, "use");
     if (!check || check.status === "unknown") issues.push(`${STAGES[s]} 장소 사용 미확인`);
@@ -136,17 +136,17 @@ function draft(d: PlanDraft) {
       }
     }
     const visiting = new Set<string>(), done = new Set<string>();
-    const visit = (t: ReadinessTask) => { requireValue(!visiting.has(t.id), "선행 과제가 서로를 기다리는 순환 관계입니다."); if (done.has(t.id)) return; visiting.add(t.id); t.dependsOn.forEach(dep => visit(o.tasks.find(x => x.id === dep)!)); visiting.delete(t.id); done.add(t.id); };
+    const visit = (t: ReadinessTask) => { requireValue(!visiting.has(t.id), "선행 과제가 서로 맞물려 있어 순서를 정할 수 없습니다. 선행 과제 선택을 다시 확인해 주세요."); if (done.has(t.id)) return; visiting.add(t.id); t.dependsOn.forEach(dep => visit(o.tasks.find(x => x.id === dep)!)); visiting.delete(t.id); done.add(t.id); };
     o.tasks.forEach(visit);
-    for (const t of o.tasks) requireValue(taskStatus(o, t).stale || t.progress === "todo" || taskStatus(o, t).blocked.length === 0 || !!t.exceptionReason.trim(), "선행 과제가 미완료입니다. 예외 진행 이유를 입력하세요.");
+    for (const t of o.tasks) requireValue(taskStatus(o, t).stale || t.progress === "todo" || taskStatus(o, t).blocked.length === 0 || !!t.exceptionReason.trim(), "선행 과제가 아직 끝나지 않았습니다. 먼저 진행해야 하는 예외 사유를 입력해 주세요.");
     if (o.budget !== undefined) validateBudget(o.budget, d, o);
   }
 }
 export function validatePlanning(p: Planning): void {
   requireValue(p && p.format === "fest-compass-planning" && [1, 2, 3, 4].includes(p.version) && id(p.stamp) && instant(p.updatedAt)); draft(p.draft);
-  requireValue(p.version >= 2 || [...p.draft.options, ...p.revisions.flatMap(r => r.draft.options)].every(o => o.budget === undefined && o.links.every(l => l.field !== "budget")), "예산 기능은 기획 파일 형식 v2가 필요합니다.");
+  requireValue(p.version >= 2 || [...p.draft.options, ...p.revisions.flatMap(r => r.draft.options)].every(o => o.budget === undefined && o.links.every(l => l.field !== "budget")), "예산 정보가 담긴 파일은 v2 이상 형식이어야 읽을 수 있습니다. 파일 버전을 확인해 주세요.");
   list(p.revisions, 20); unique(p.revisions.map(r => r.id));
-  for (const d of [p.draft, ...p.revisions.map(r => r.draft)]) if (d.measurementPlan !== undefined) requireValue(p.version >= 3 && str(d.measurementPlan), "측정 계획은 기획 파일 형식 v3 이상이 필요합니다.");
+  for (const d of [p.draft, ...p.revisions.map(r => r.draft)]) if (d.measurementPlan !== undefined) requireValue(p.version >= 3 && str(d.measurementPlan), "측정 계획이 담긴 파일은 v3 이상 형식이어야 읽을 수 있습니다. 파일 버전을 확인해 주세요.");
   for (const r of p.revisions) {
     requireValue(id(r.id) && instant(r.savedAt) && str(r.note)); draft(r.draft);
     if (r.proposal !== undefined) {

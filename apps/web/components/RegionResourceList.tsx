@@ -14,7 +14,7 @@ export function RegionResourceList({ resources, visible, selected, listRef, onSe
         <ResourceThumbnail photo={resource.photo} />
         <span className="min-w-0 flex-1">
           <span className="break-words font-bold">{resources.indexOf(resource) + 1}. {resource.title}</span>
-          <span className="mt-1 block break-words text-xs text-muted">{resource.address || "주소 미확보"}{resource.longitude === null ? " · 좌표 미확보" : ""}{resource.start ? ` · ${resource.start} ~ ${resource.end}` : ""}</span>
+          <span className="mt-1 block break-words text-xs text-muted">{resource.address || "주소 정보 없음"}{resource.longitude === null ? " · 지도 위치 없음" : ""}{resource.start ? ` · ${resource.start} ~ ${resource.end}` : ""}</span>
         </span>
       </button>
       {resource.photo && <ResourcePhotoCredit photo={resource.photo} className="px-3 pb-2" />}

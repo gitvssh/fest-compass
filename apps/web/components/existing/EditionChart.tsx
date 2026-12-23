@@ -40,7 +40,7 @@ export function EditionChart({ edition, region, yMax, slots }: { edition: Editio
   for (const i of wanted) if (!dateTicks.includes(i) && dateTicks.every(t => Math.abs(x(t) - x(i)) >= LABEL_GAP)) dateTicks.push(i);
   const first = points[0]?.date, last = points.at(-1)?.date;
   const missing = points.some(p => p.value === null);
-  const title = `${edition.year}년 ${region} 외지인 방문 추이${first && last ? `, ${dayWithWeekday(first)}부터 ${dayWithWeekday(last)}까지` : ""}`;
+  const title = `${edition.year}년 ${region} 외지인 방문 흐름${first && last ? `, ${dayWithWeekday(first)}부터 ${dayWithWeekday(last)}까지` : ""}`;
   // The chart scales with its box: pointer positions are mapped back to the drawing's own units.
   const indexAt = (clientX: number) => {
     const box = svg.current?.getBoundingClientRect();
@@ -88,10 +88,10 @@ export function EditionChart({ edition, region, yMax, slots }: { edition: Editio
     </div>
     {cur.cursor && hot && <ChartTooltip cursor={cur.cursor} width={figure.current?.clientWidth ?? W}>
       <p className="text-xs font-bold text-muted">{edition.year}년 {dayWithWeekday(hot.date)}</p>
-      <p className="flex items-center gap-2 whitespace-nowrap"><span className="font-extrabold tabular-nums">{hot.value === null ? "값 없음" : `${rawNumber(hot.value)}명`}</span>
+      <p className="flex items-center gap-2 whitespace-nowrap"><span className="font-extrabold tabular-nums">{hot.value === null ? "자료 없음" : `${rawNumber(hot.value)}명`}</span>
         {hot.inFestival && <span className="rounded-full bg-blue-soft px-1.5 text-[11px] font-bold text-[#164ea1]">개최기간</span>}</p>
     </ChartTooltip>}
     <CursorAnnouncement text={cur.cursor?.via === "keyboard" ? hotText : ""} />
-    {missing && <figcaption className="mt-1 text-xs text-muted">선이 끊긴 날: 값 없음</figcaption>}
+    {missing && <figcaption className="mt-1 text-xs text-muted">선이 끊긴 구간은 방문 자료가 없는 날이에요.</figcaption>}
   </figure>;
 }

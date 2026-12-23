@@ -77,8 +77,8 @@ function ArchiveHistory({ heading }: { heading: RefObject<HTMLHeadingElement | n
   const looks = new Map(series.map(s => [s.edition.editionId, s.look]));
   const shown = series.filter(s => !hidden.has(s.edition.editionId));
   const title = <div>
-    <h2 id="visits-heading" ref={heading} tabIndex={-1} className="text-xl font-extrabold">{region ? `${region.districtName} 외지인 방문 추이` : "지역 외지인 방문 추이"}</h2>
-    <p className="text-sm text-muted">{region ? `${region.name} 전체` : "시군구 전체"} · 명/일 · 통신 기반 추정</p>
+    <h2 id="visits-heading" ref={heading} tabIndex={-1} className="text-xl font-extrabold">{region ? `${region.districtName} 외지인 방문 흐름` : "지역 외지인 방문 흐름"}</h2>
+    <p className="text-sm text-muted">{region ? `${region.name} 전체` : "시군구 전체"} · 하루 단위(명/일) · 통신 데이터 기반 추정</p>
   </div>;
   if (result.failure === "notfound" && !data) return festival.source === "current" ? <CurrentVisits heading={heading} /> : <>{title}<NoHistory /></>;
   return <>
@@ -86,14 +86,14 @@ function ArchiveHistory({ heading }: { heading: RefObject<HTMLHeadingElement | n
     <EditionPicker key={`${appliedIds.join(",")}/${applied.before}/${applied.after}`} editions={editions} applied={appliedIds} pads={{ before: applied.before, after: applied.after }}
       onApply={(ids, pads) => apply({ ...pads, editions: ids, windows: Object.fromEntries(Object.entries(applied.windows).filter(([k]) => ids.includes(k))) })} />
     {!expectedKey && <div role="alert" className="region-card flex flex-wrap items-center gap-2 text-sm">
-      <p>주소의 조회 조건을 확인하지 못했어요.</p>
+      <p>링크에 담긴 조회 조건을 읽지 못했어요. 기본 회차로 다시 불러와 주세요.</p>
       <button type="button" className="region-button" onClick={() => apply({ editions: [], before: DEFAULT_PAD, after: DEFAULT_PAD, windows: {} })}>기본 회차로 보기</button>
     </div>}
     <LoadState loading={result.loading} failure={result.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="방문 자료를" onRetry={result.retry} />
     {result.failure === "invalid" && <button type="button" className="region-button" onClick={() => apply({ editions: [], before: DEFAULT_PAD, after: DEFAULT_PAD, windows: {} })}>기본 회차로 보기</button>}
     {data && <>
       {!hasChart && <div className="region-card space-y-3">
-        {noObservation && <p className="font-bold">선택한 회차 기간의 방문 자료가 없어요.</p>}
+        {noObservation && <p className="font-bold">선택한 회차 기간의 방문 자료가 없어요. 다른 회차를 골라 보거나 다른 축제를 찾아보세요.</p>}
         <div className="flex flex-wrap gap-2"><Link className="region-button" href="/existing/search">다른 축제 찾기</Link></div>
       </div>}
       {hasChart && <ChartMode mode={overlay ? "overlay" : "separate"} onChange={next => { setOverlay(next === "overlay"); memory.open["visits-separate"] = next === "separate"; }} />}
@@ -115,10 +115,10 @@ function ArchiveHistory({ heading }: { heading: RefObject<HTMLHeadingElement | n
         </li>; })}
       </ul>
       <div className="flex flex-wrap items-start gap-2">
-        <Disclosure label="수치 표 보기" icon={<Table2 size={16} />} open={!!memory.open[`visits-table:${data.key}`]} onToggle={open => { memory.open[`visits-table:${data.key}`] = open; }}>
+        <Disclosure label="일별 수치 표 보기" icon={<Table2 size={16} />} open={!!memory.open[`visits-table:${data.key}`]} onToggle={open => { memory.open[`visits-table:${data.key}`] = open; }}>
           <div className="space-y-4">{data.editions.filter(e => e.points.length).map(e => <EditionTable key={e.editionId} edition={e} />)}</div>
         </Disclosure>
-        <InfoDialog label="출처·산식 보기" title="방문 자료 출처와 계산" buttonIcon={<Info size={16} />}>
+        <InfoDialog label="출처·계산 방법 보기" title="방문 자료 출처와 계산" buttonIcon={<Info size={16} />}>
           <SourceDetails data={data} />
         </InfoDialog>
       </div>
@@ -153,13 +153,13 @@ export function EditionSummary({ edition: e, scaleMax }: { edition: EditionHisto
     </dl>
   </div>;
   if (s.status === "incomplete") return <div className="space-y-2 text-sm">
-    <p className="font-bold">이 회차의 평균을 계산할 수 없어요.</p>
-    <p className="text-muted">개최 {s.denominator}일 중 {s.observedDays}일만 값이 있어요. 값 없는 날: {s.missingDates.map(dayWithWeekday).join(", ")}</p>
+    <p className="font-bold">일부 날짜의 방문 자료가 없어 개최기간 하루 평균을 계산하지 않았어요.</p>
+    <p className="text-muted">개최 {s.denominator}일 중 {s.observedDays}일만 방문 자료가 있어요. 자료가 없는 날: {s.missingDates.map(dayWithWeekday).join(", ")}</p>
     <button type="button" className="region-button" onClick={() => document.getElementById("edition-picker")?.focus()}>회차 바꾸기</button>
   </div>;
-  if (s.status === "no-dates") return <p className="text-sm text-muted">개최일을 확인하지 못해 개최 전후 흐름과 평균을 표시하지 않아요.</p>;
-  if (s.status === "cancelled") return <p className="text-sm text-muted">취소된 회차라 개최기간 평균을 만들지 않아요.</p>;
-  if (s.status === "incompatible") return <p className="text-sm text-muted">다른 기준의 방문 자료라 같은 그래프에서 비교하지 않아요.</p>;
+  if (s.status === "no-dates") return <p className="text-sm text-muted">개최일을 확인하지 못해 개최 전후 흐름과 하루 평균을 표시하지 않아요.</p>;
+  if (s.status === "cancelled") return <p className="text-sm text-muted">취소된 회차여서 개최기간 하루 평균을 계산하지 않아요.</p>;
+  if (s.status === "incompatible") return <p className="text-sm text-muted">집계 기준이 다른 방문 자료여서 한 그래프에서 함께 비교하지 않아요.</p>;
   return <p className="text-sm text-muted">이 회차 기간의 방문 자료가 없어요.</p>;
 }
 
@@ -179,10 +179,10 @@ function EditionTable({ edition: e }: { edition: EditionHistory }) {
 function SourceDetails({ data }: { data: HistoryResponse }) {
   const region = data.festival.region;
   return <div className="space-y-4">
-    <p>{data.metric.name} · {region.name} 전체 · 명/일 · 통신 기반 추정. 축제장 입장객 수나 고유 방문객 수가 아니에요.</p>
-    <p>개최기간 일평균 = 개최기간 모든 날의 방문 합계 ÷ 실제 개최 일수. 개최기간에 값이 없는 날이 있으면 평균과 최대일을 만들지 않아요.</p>
-    <p>개최 전·종료 후 일평균 = 그래프에 표시한 앞(뒤) 날짜의 방문 합계 ÷ 그 날짜 수. 값이 없는 날이 있으면 만들지 않아요. 표시 기간을 바꾸면 함께 바뀌어요.</p>
-    <p>그래프의 표시 기간을 바꿔도 개최기간 평균은 실제 개최일 전체로 계산해요.</p>
+    <p>{data.metric.name}({region.name} 전체 · 하루 단위 통신 데이터 추정치)이며, 실제 축제장 입장객 수나 중복을 제외한 고유 방문객 수가 아니에요.</p>
+    <p>개최기간 하루 평균 = 개최기간 전체 방문 합계 ÷ 실제 개최 일수. 개최기간 중 방문 자료가 없는 날이 하루라도 있으면 하루 평균과 가장 많았던 날을 계산하지 않아요.</p>
+    <p>개최 전·종료 후 하루 평균 = 그래프에 표시된 개최 전(또는 종료 후) 기간의 방문 합계 ÷ 해당 일수. 기간 중 방문 자료가 없는 날이 있으면 계산하지 않으며, 그래프 표시 기간을 바꾸면 함께 바뀌어요.</p>
+    <p>그래프의 표시 기간을 바꿔도 개최기간 하루 평균은 실제 개최일 전체를 기준으로 계산해요.</p>
     {data.editions.map(e => <section key={e.editionId} className="space-y-1 border-t border-ink/10 pt-3">
       <h3 className="font-extrabold">{editionLabel(e)}</h3>
       {e.window && <p>표시 기간 {fullDate(e.window.start)} ~ {fullDate(e.window.end)}</p>}

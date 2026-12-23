@@ -121,7 +121,7 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.tagName), "BODY", "the first-visit banner must not move focus");
     assert.equal(await headingTop(page), topBefore, "the banner must not shift the page");
     const text = await banner(page).textContent();
-    assert.match(text, /방문 분석을 허용하시겠어요\?/);
+    assert.match(text, /화면 이용 통계 수집을 허용하시겠습니까\?/);
     assert.match(text, /축제 이름·입력 내용은 보내지 않고/);
     assert.equal(await banner(page).getByRole("link", { name: "개인정보·분석 안내" }).getAttribute("href"), "/privacy");
     // The page behind stays usable: the first journey link is hit directly, not an overlay.
@@ -221,7 +221,7 @@ try {
     await offer(page).waitFor({ state: "visible", timeout: 4000 });
     await footerReopen(page).click();
     await banner(page).waitFor({ state: "visible" });
-    assert.match(await banner(page).textContent(), /이 주소에서는 방문 분석을 쓰지 않아 고를 것이 없습니다/);
+    assert.match(await banner(page).textContent(), /현재 접속한 주소에서는 이용 통계를 수집하지 않아 따로 설정할 항목이 없습니다/);
     assert.equal(await banner(page).getByRole("button", { name: "허용" }).count(), 0);
     await page.waitForTimeout(700);
     assert.equal(await offer(page).count(), 0, "the offer steps aside for the banner");

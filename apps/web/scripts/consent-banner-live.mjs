@@ -60,7 +60,7 @@ try {
     assert.equal(await banner(page).count(), 0, "no banner after the choice");
     await page.locator("footer").getByRole("button", { name: "분석 동의 다시 보기" }).click();
     await banner(page).waitFor({ state: "visible" });
-    assert.match(await banner(page).textContent(), /방문 분석을 허용하시겠어요\?/);
+    assert.match(await banner(page).textContent(), /화면 이용 통계 수집을 허용하시겠습니까\?/);
     check(`real Zaraz at ${viewport.width}px: default modal never visible, banner asks, 거부 is kept, reload asks nothing, footer reopens`, {
       bannerAfterMs: samples.bannerAt, samplesWhileWaiting: samples.total, cookiesBefore: before, cookiesAfter: after,
     });

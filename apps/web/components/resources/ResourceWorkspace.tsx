@@ -72,9 +72,9 @@ export function KindStatusList({ states, className = "" }: { states: KindState[]
     // Failures take a full row with their retry; loading, refresh and empty notes sit side by side.
     const [line, wide]: [ReactNode, boolean] = !b ? [request.failure || request.loading ? <LoadState loading={request.loading} failure={request.failure} hasData={false} subject={`${LABEL[kind]} 목록을`} onRetry={request.retry} /> : null, !!request.failure]
       : b.status === "unavailable" ? [<span role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-coral-soft px-3 py-2">{LABEL[kind]} 목록을 불러오지 못했어요.{retry}</span>, true]
-      : isStale(b) || request.failure ? [<span role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-amber-950">{LABEL[kind]} 새 목록을 불러오지 못했어요. {timeLabel(b.collectedAt ?? request.data?.retrievedAt ?? null)} 목록이에요.{retry}</span>, true]
-      : b.status === "empty" ? [<span className="inline-block rounded-full border border-ink/10 bg-paper px-3 py-1 text-ink/80">{LABEL[kind]}: 조회한 등록 결과가 없어요</span>, false]
-      : [request.loading ? <span role="status" className="text-muted">{LABEL[kind]} 새 자료를 확인하고 있어요…</span> : null, false];
+      : isStale(b) || request.failure ? [<span role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-amber-950">{LABEL[kind]} 최신 목록을 불러오지 못해 {timeLabel(b.collectedAt ?? request.data?.retrievedAt ?? null)} 기준 목록을 보여드려요.{retry}</span>, true]
+      : b.status === "empty" ? [<span className="inline-block rounded-full border border-ink/10 bg-paper px-3 py-1 text-ink/80">{LABEL[kind]}: 등록된 곳이 없어요</span>, false]
+      : [request.loading ? <span role="status" className="text-muted">{LABEL[kind]} 최신 자료를 확인하고 있어요…</span> : null, false];
     return line ? [<li key={kind} className={wide ? "min-w-0 basis-full" : "min-w-0"}>{line}</li>] : [];
   });
   if (!lines.length) return null;
@@ -89,7 +89,7 @@ export function CountLine({ listed, mapped, radius }: {
   listed: number; mapped: number; radius: { km: number; inside: number; unknown: number } | null;
 }) {
   return <p className="text-sm font-semibold tabular-nums text-ink" aria-live="polite">
-    현재 목록 {count(listed)}건 · 지도 {count(mapped)}건
+    현재 목록 {count(listed)}건 · 지도 표시 {count(mapped)}건
     {radius ? ` · 기준점 ${radius.km}km 안 ${count(radius.inside)}건${radius.unknown ? ` · 거리 미확인 ${count(radius.unknown)}건` : ""}` : ""}
   </p>;
 }

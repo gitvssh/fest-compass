@@ -39,7 +39,7 @@ export function RelatedSpots({ region }: { region: RegionRef }) {
         <IconBadge icon={Route} tone="teal" />
         <div className="min-w-0">
           <h3 id="related-heading" className="text-lg font-extrabold">함께 찾는 곳</h3>
-          <p className="text-sm text-muted">{region.districtName} 중심 관광지를 찾은 뒤 내비게이션으로 이어서 찾은 곳 · 한국관광공사(티맵 자료){data?.status === "complete" ? ` · ${monthTitle(data.month)}` : ""}</p>
+          <p className="text-sm text-muted">{region.districtName} 중심 관광지에 이어 내비게이션으로 많이 찾은 곳 · 한국관광공사(티맵 자료){data?.status === "complete" ? ` · ${monthTitle(data.month)}` : ""}</p>
         </div>
       </div>
       <Criteria data={data} />
@@ -50,10 +50,10 @@ export function RelatedSpots({ region }: { region: RegionRef }) {
           {data.months.map(m => <option key={m} value={m}>{monthTitle(m)}</option>)}
         </select>
       </label>
-      <button type="submit" className="region-button" disabled={!draft || draft === data.month}>달 보기</button>
+      <button type="submit" className="region-button" disabled={!draft || draft === data.month}>선택한 달 보기</button>
     </form>}
     <LoadState loading={result.loading} failure={result.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="함께 찾는 곳을" onRetry={result.retry} retryLabel="함께 찾는 곳 다시 불러오기" />
-    {data?.status === "unavailable" && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-coral-soft p-3 text-sm">지금은 함께 찾는 곳을 불러올 수 없어요.<button type="button" className="region-button" onClick={result.retry}>함께 찾는 곳 다시 불러오기</button></p>}
+    {data?.status === "unavailable" && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-coral-soft p-3 text-sm">지금은 자료를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.<button type="button" className="region-button" onClick={result.retry}>함께 찾는 곳 다시 불러오기</button></p>}
     {data?.status === "empty" && <p className="rounded-xl bg-paper p-3 text-sm">{monthTitle(data.month)}에는 이 지역의 자료가 없어요. 다른 달을 골라 보세요.</p>}
     {data?.status === "complete" && current && <>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
@@ -65,7 +65,7 @@ export function RelatedSpots({ region }: { region: RegionRef }) {
         <Segmented label="유형" value={filter} onChange={v => { setFilter(v); setAll(false); }} columns="grid-cols-4"
           options={[{ value: "all", label: `전체 ${current.items.length}` }, ...(["관광지", "음식", "숙박"] as const).map(c => ({ value: c as Filter, label: `${c} ${count(c)}` }))]} />
       </div>
-      {items.length === 0 ? <p className="rounded-xl bg-paper p-3 text-sm">이 유형으로 함께 찾은 곳이 없어요.</p>
+      {items.length === 0 ? <p className="rounded-xl bg-paper p-3 text-sm">선택한 유형에는 함께 찾은 곳이 없어요. 다른 유형이나 중심 관광지를 골라 보세요.</p>
         : <ol aria-label={`${current.name} · 함께 찾은 곳`} className="grid gap-1.5 sm:grid-cols-2">
           {shown.map(i => <li key={`${i.rank}-${i.name}`} className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-2 rounded-xl border border-ink/10 bg-white px-3 py-2 text-sm">
             <span className={`font-extrabold tabular-nums ${i.rank <= 3 ? "text-blue" : ""}`}>{i.rank}위</span>
@@ -85,11 +85,11 @@ export function RelatedSpots({ region }: { region: RegionRef }) {
 }
 
 function Criteria({ data }: { data: Related | null }) {
-  return <InfoDialog label="기준" title="함께 찾는 곳의 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
+  return <InfoDialog label="집계 기준" title="함께 찾는 곳 집계 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
     <ul className="list-disc space-y-2 pl-5">
-      <li>한국관광공사가 티맵 내비게이션 자료로 지역의 중심 관광지와 이어서 많이 찾은 곳을 순위로 낸 정보예요.</li>
-      <li>목적지를 조회하고 100m·1분 이상 실제로 이동한 경우만 세요. 차량 이동 기준이라 실제로 함께 방문한 정도나 사람 수와 다를 수 있어요.</li>
-      <li>유형별(관광지·음식·숙박)로 최대 50위까지 주고, 순위는 공사 원문 그대로예요. 달마다 바뀌며 두 달쯤 늦게 공개돼요.</li>
+      <li>한국관광공사가 티맵 내비게이션 자료를 바탕으로, 지역의 중심 관광지에 이어 많이 찾은 곳을 순위로 정리한 정보예요.</li>
+      <li>목적지를 조회하고 100m·1분 이상 실제로 이동한 경우만 집계해요. 차량 이동 기준이라 실제로 함께 들른 빈도나 방문객 수와는 다를 수 있어요.</li>
+      <li>유형별(관광지·음식·숙박)로 최대 50위까지 제공되며, 순위는 한국관광공사 원문 그대로예요. 달마다 바뀌며 두 달쯤 늦게 공개돼요.</li>
     </ul>
     <p>자료: <a className="font-bold text-blue underline" href="https://www.data.go.kr/data/15128560/openapi.do" target="_blank" rel="noreferrer">한국관광공사 관광지별 연관 관광지 정보 ↗</a>{data?.source ? ` · ${timeLabel(data.source.collectedAt)} 조회` : ""}</p>
   </InfoDialog>;

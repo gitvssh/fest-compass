@@ -13,7 +13,7 @@ export function ScopeFields({ scope, change, prefix = "" }: { scope: CostScope; 
   const set = (patch: Partial<CostScope>) => change({ ...scope, ...patch });
   return <div className="space-y-3"><div className="grid gap-3 sm:grid-cols-2">
     <Select label={`${prefix}비용 범위`} value={scope.kind} onChange={kind => set({ kind: kind as CostScope["kind"] })} options={{ unknown: "미확인", whole: "전체 행사", partial: "부분 업무" }} />
-    <Field label={`${prefix}범위 기준 이름`} value={scope.name} onChange={name => set({ name })} />
+    <Field label={`${prefix}산정 범위 이름(예: 축제 전체, 무대·운영 용역)`} value={scope.name} onChange={name => set({ name })} />
     <Field label={`${prefix}포함 항목`} value={scope.includes} onChange={includes => set({ includes })} />
     <Field label={`${prefix}제외 항목`} value={scope.excludes} onChange={excludes => set({ excludes })} />
     <Field label={`${prefix}포함 부서`} value={scope.departments} onChange={departments => set({ departments })} />

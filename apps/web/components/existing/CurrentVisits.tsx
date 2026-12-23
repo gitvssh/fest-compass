@@ -56,7 +56,7 @@ export function CurrentVisits({ heading }: { heading: RefObject<HTMLHeadingEleme
   return <>
     <div>
       <h2 id="visits-heading" ref={heading} tabIndex={-1} className="text-xl font-extrabold">{region ? `${region.districtName} 외지인 방문 흐름` : "지역 외지인 방문 흐름"}</h2>
-      <p className="text-sm text-muted">{region ? `${region.name} 전체` : "시군구 전체"} · 명/일 · 통신 기반 추정</p>
+      <p className="text-sm text-muted">{region ? `${region.name} 전체` : "시군구 전체"} · 하루 단위(명/일) · 통신 데이터 기반 과거 추정치</p>
     </div>
     {region ? <DistrictVisits key={festival.id} region={region} /> : <FestivalPending />}
   </>;
@@ -179,7 +179,7 @@ function DailyLine({ region, month, daily, heading, children }: { region: Region
   return <section aria-labelledby="daily-heading" className="region-card space-y-2">
     <div>
       <h3 id="daily-heading" ref={heading} tabIndex={-1} className="text-lg font-extrabold">{title}</h3>
-      <p className="text-sm text-muted">명/일 · 추정 · {region.name} 전체 · 지난 관측값</p>
+      <p className="text-sm text-muted">{region.name} 전체 · 하루 단위(명/일) · 통신 데이터 기반 과거 추정치</p>
     </div>
     {values.length === 0 ? <p className="text-sm">이 달의 방문 자료가 없어요.</p> : <figure className="min-w-0">
       <div role="region" aria-label={`${monthTitle(month)} 일별 그래프`} tabIndex={0} className="overflow-x-auto rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40">
@@ -197,7 +197,7 @@ function DailyLine({ region, month, daily, heading, children }: { region: Region
         </svg>
       </div>
       <figcaption className="mt-1 space-y-0.5 text-xs text-muted">
-        {missing && <p>선이 끊긴 날: 값 없음</p>}
+        {missing && <p>선이 끊긴 구간은 방문 자료가 없는 날이에요.</p>}
       </figcaption>
     </figure>}
     {children}

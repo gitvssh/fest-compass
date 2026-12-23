@@ -39,7 +39,7 @@ export function RegionAnnual({ annual, districtName, selectedYear, viewedYear, m
         <span className="text-right tabular-nums">{item.outside === null ? "값 없음" : compact.format(item.outside)}</span>
       </div>)}
     </div>
-    {viewedYear !== null && years.some(item => item.year === viewedYear) && <p className="text-xs text-muted">파란 막대 {viewedYear}년: 위 월별 그래프 연도</p>}
+    {viewedYear !== null && years.some(item => item.year === viewedYear) && <p className="text-xs text-muted">파란 막대({viewedYear}년)는 위 월별 그래프에서 보고 있는 연도예요.</p>}
     {buttons.length > 0 && <div role="group" aria-label="월별로 볼 연도" className="flex flex-wrap gap-1.5">
       {buttons.map(year => <button key={year} type="button" className="region-button px-2" aria-pressed={year === selectedYear} onClick={() => onYear(year)}>{year}년</button>)}
     </div>}
@@ -59,10 +59,10 @@ export function RegionAnnual({ annual, districtName, selectedYear, viewedYear, m
           </table>
         </TableScroll>
       </Disclosure>
-      <InfoDialog label="연간 추세 출처 보기" title="연도별 방문 합계 출처">
-        <p>한 해 동안 {districtName}을 찾은 {columns.length > 1 ? "현지인·외지인" : "외지인"} 방문을 통신 데이터로 추정한 합계예요. 같은 사람이 여러 날 방문하면 날짜별로 더해져 연간 고유 방문객 수가 아니에요.</p>
-        {columns.length > 1 ? <p>내국인 전체는 원문 값 그대로라 현지인과 외지인을 더한 값과 조금 다를 수 있어요.</p>
-          : <p>이 지역 자료는 외지인 방문만 있어요. {first}년은 데이터랩이 함께 보여 주는 비교 연도예요.</p>}
+      <InfoDialog label="연도별 합계 출처 보기" title="연도별 방문 합계 출처">
+        <p>한 해 동안 {districtName} 지역을 찾은 {columns.length > 1 ? "현지인·외지인" : "외지인"} 방문을 통신 데이터로 추정한 합계예요. 같은 사람이 여러 날 방문하면 날마다 각각 더해지므로 중복을 뺀 실제 방문 인원수는 아니에요.</p>
+        {columns.length > 1 ? <p>내국인 전체는 원본 자료의 합계를 그대로 가져와 현지인과 외지인을 더한 값과 조금 다를 수 있어요.</p>
+          : <p>이 지역 자료는 외지인 방문만 있어요. {first}년은 한국관광 데이터랩에서 비교용으로 함께 제공하는 연도예요.</p>}
         <p>자료: <a className="font-bold text-blue underline" href={annual.source.url} target="_blank" rel="noreferrer">{annual.source.title} ↗</a> · 내려받은 날 {annual.source.downloadedOn}</p>
       </InfoDialog>
     </div>

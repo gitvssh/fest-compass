@@ -18,8 +18,8 @@ writeFileSync(join(extension, "manifest.json"), JSON.stringify({ manifest_versio
 writeFileSync(join(extension, "background.js"), "chrome.runtime.onInstalled.addListener(() => {});\n");
 const report = { checkedAt: new Date().toISOString(), base, mode, headless: true, mockedResponses: 0, checks: [], layouts: [], zoom: [], browserErrors: [], appWrites: [] };
 const PRIMARY = [["기존 축제", "/existing/search"], ["새 축제", "/new"], ["관광지도", "/regions"], ["축제 비교", "/compare"]];
-const TOOLS = [["담은 근거", "/evidence"], ["기획 후보", "/planning/options"], ["예산·준비", "/planning/budget"], ["기획안·출력", "/planning/proposal"], ["비용·결과", "/planning/outcomes"], ["내 작업공간", "/workspace"]];
-const EDITOR = [["새로 만들기", "/festivals/new"], ["호출 로그", "/logs"]];
+const TOOLS = [["담은 근거", "/evidence"], ["기획 후보", "/planning/options"], ["예산·준비 규모", "/planning/budget"], ["기획안 보관·출력", "/planning/proposal"], ["비용·결과·다음 회차", "/planning/outcomes"], ["내 작업공간", "/workspace"]];
+const EDITOR = [["축제 기록 등록", "/festivals/new"], ["호출 로그", "/logs"]];
 const availableTools = [...TOOLS, ...(mode === "editor" ? EDITOR : [])];
 const PURPOSES = [["기존 축제 찾기 →", "/existing/search"], ["지역부터 살펴보기 →", "/new"]];
 const context = await chromium.launchPersistentContext("", { channel: "chromium", headless: true, viewport: { width: 1440, height: 1000 }, locale: "ko-KR", args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`] });
@@ -135,7 +135,7 @@ try {
   report.checks.push("all-planning-tools-retain-real-destinations-current-location-and-close-on-route-change", `${mode}-editor-link-boundary`, "pc-planning-frame-width");
 
   await page.goto(`${base}/`);
-  const references = page.locator("details").filter({ has: page.locator("summary", { hasText: /^참고 자료$/ }) });
+  const references = page.locator("details").filter({ has: page.locator("summary", { hasText: /^방문 예측 실험과 공개 운영 기록 예시$/ }) });
   assert.equal(await references.count(), 1);
   assert.equal(await references.getAttribute("open"), null, "secondary research starts collapsed");
   assert.equal(await references.locator('a[href="/forecast"]').isVisible(), false);

@@ -15,10 +15,10 @@ export function createDraft(sample: boolean): Draft {
 export function validDates(start: string, end: string) { return isDate(start) && isDate(end) && start <= end; }
 function isDate(value: string) { return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value; }
 export function decisionProblem(draft: Draft, plan: Plan, reason: string, owner: string): string | null {
-  if (draft.outcome.actual !== null || draft.outcome.source || draft.outcome.method || draft.outcome.lesson) return "결과를 기록한 회차의 결정은 보존합니다. 다음 회차에서 새 계획을 기록하세요.";
-  if (!draft.name.trim() || !validDates(draft.start, draft.end)) return "축제명과 시작·종료일을 먼저 확인하세요.";
-  if (draft.expected === null || !draft.basis.trim()) return "행사 전체 입장 건수 가정과 근거를 먼저 입력하세요.";
-  if (!plan.name.trim() || [plan.staff, plan.shuttles, plan.sessions, plan.budget].some(n => n === null)) return "선택할 운영안의 인원·셔틀·회차·예산을 입력하세요. 없는 자원은 0으로 적으세요.";
+  if (draft.outcome.actual !== null || draft.outcome.source || draft.outcome.method || draft.outcome.lesson) return "이미 결과를 기록한 회차는 운영안 결정을 바꿀 수 없습니다. 다음 회차를 만들어 새 계획을 기록해 주세요.";
+  if (!draft.name.trim() || !validDates(draft.start, draft.end)) return "축제 이름과 시작일·종료일을 먼저 확인해 주세요.";
+  if (draft.expected === null || !draft.basis.trim()) return "행사 전체의 예상 입장 건수와 그 근거를 먼저 입력해 주세요.";
+  if (!plan.name.trim() || [plan.staff, plan.shuttles, plan.sessions, plan.budget].some(n => n === null)) return "선택할 운영안의 이름과 인원·셔틀·회차·예산을 모두 입력해 주세요. 해당 없는 항목은 0으로 적으세요.";
   if (!reason.trim() || !owner.trim()) return "선택 이유와 기록 담당자를 입력하세요.";
   if (draft.decisions.length >= 30) return "결정 기록은 회차당 30건까지 보관합니다. 파일로 보관한 뒤 다음 회차를 만드세요.";
   return null;

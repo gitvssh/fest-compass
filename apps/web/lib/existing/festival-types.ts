@@ -14,7 +14,7 @@ export type FestivalTypeIcon = (typeof FESTIVAL_TYPES)[number]["icon"];
 /** Performances and events share the festival list (contentTypeId 15); they keep their own names, never a festival type. */
 const OTHER_TYPES: Readonly<Record<string, string>> = {
   EV020100: "전통공연", EV020200: "연극", EV020300: "뮤지컬", EV020400: "오페라", EV020500: "무용", EV020600: "클래식음악회",
-  EV020700: "대중콘서트", EV020800: "영화", EV020900: "기타공연", EV021000: "넌버벌",
+  EV020700: "대중콘서트", EV020800: "영화", EV020900: "기타공연", EV021000: "비언어 공연(넌버벌)",
   EV030100: "전시회", EV030200: "박람회", EV030300: "스포츠경기", EV030400: "기타행사",
 };
 

@@ -68,7 +68,7 @@ try {
     await page.waitForURL(/type=all/);
     await page.getByRole("heading", { level: 2, name: "모든 축제 검색 결과", exact: true }).waitFor();
     observed.allFestivals = await page.getByText(/^축제 \d+건/).textContent();
-    const filter = page.getByRole("group", { name: "소개 글로 거르기" });
+    const filter = page.getByRole("group", { name: "소개 글 내용으로 추리기" });
     await filter.waitFor();
     observed.markCounts = (await filter.getByRole("button").allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim());
     await filter.getByRole("button", { name: /^체험/ }).click();
@@ -80,10 +80,10 @@ try {
     assert.ok((await card.innerText()).includes("체험"), "a filtered card shows its mark");
     await card.click();
     await page.getByRole("heading", { level: 1 }).waitFor();
-    const evidence = page.getByRole("button", { name: "소개 글 근거", exact: true });
+    const evidence = page.getByRole("button", { name: "소개 글 원문 보기", exact: true });
     await evidence.waitFor({ timeout: 30_000 });
     await evidence.click();
-    const dialog = page.getByRole("dialog", { name: "등록 소개 글에서 찾은 표시" });
+    const dialog = page.getByRole("dialog", { name: "행사 소개 글에서 확인한 내용" });
     assert.ok((await dialog.innerText()).includes("실제 운영 여부는 주최 측 안내를 확인해 주세요."));
     observed.evidence = (await dialog.locator("li").first().innerText()).replace(/\s+/g, " ").slice(0, 80);
     checks.push("all-festivals-list", "mark-filter", "mark-evidence");

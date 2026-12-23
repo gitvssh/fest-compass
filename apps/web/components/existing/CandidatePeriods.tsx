@@ -24,9 +24,9 @@ export function CandidatePeriods({ region, candidates, onChange, onShowMonth }: 
   function focusCard(id: string) { requestAnimationFrame(() => cards.current?.querySelector<HTMLElement>(`[data-candidate="${id}"]`)?.focus()); }
   function add(event: FormEvent) {
     event.preventDefault();
-    if (!validDay(start) || start < "2000-01-01" || start > "2035-12-31") { setError({ field: "start", text: "시작일을 날짜로 입력해 주세요." }); return; }
-    if (!validDay(end) || end > "2035-12-31") { setError({ field: "end", text: "종료일을 날짜로 입력해 주세요." }); return; }
-    if (end < start) { setError({ field: "end", text: "종료일은 시작일과 같거나 뒤여야 해요." }); return; }
+    if (!validDay(start) || start < "2000-01-01" || start > "2035-12-31") { setError({ field: "start", text: "시작일을 2000년~2035년 사이 날짜로 입력해 주세요." }); return; }
+    if (!validDay(end) || end > "2035-12-31") { setError({ field: "end", text: "종료일을 2000년~2035년 사이 날짜로 입력해 주세요." }); return; }
+    if (end < start) { setError({ field: "end", text: "종료일은 시작일과 같거나 그 이후 날짜로 입력해 주세요." }); return; }
     if (daysBetween(start, end) > 366) { setError({ field: "end", text: "후보 기간은 366일 이내로 골라 주세요." }); return; }
     const same = candidates.find(c => c.start === start && c.end === end);
     if (same) { setError(null); focusCard(same.id); return; }
@@ -69,9 +69,9 @@ function CandidateCard({ region, candidate: c, onShowMonth, onRemove }: { region
       <dt className="text-muted">등록 행사</dt><dd>
         {events?.status === "unavailable" ? <span role="alert" className="inline-flex flex-wrap items-center gap-2">행사 일정을 불러오지 못했어요.<button type="button" className="region-button" onClick={result.retry}>다시 불러오기</button></span>
           : counted && counted.count !== null ? <>{counted.count === 0 ? "이 기간에 등록된 행사가 없어요" : `기간과 겹치는 등록 행사 ${counted.overlapping ?? 0}건`}
-            {(counted.cancelled ?? 0) + (counted.undated ?? 0) > 0 && <span className="block text-xs text-muted">취소 {counted.cancelled ?? 0}건 · 일정 미확인 {counted.undated ?? 0}건은 세지 않았어요</span>}
-            {events && isStale(events) && <span role="alert" className="mt-1 flex flex-wrap items-center gap-2 text-amber-950">새 일정을 불러오지 못했어요. {timeLabel(events.collectedAt)} 기준이에요.<button type="button" className="region-button" onClick={result.retry}>다시 불러오기</button></span>}</>
-          : "전체 기간의 일정을 확인하지 못해 개수를 세지 않았어요"}
+            {(counted.cancelled ?? 0) + (counted.undated ?? 0) > 0 && <span className="block text-xs text-muted">취소 {counted.cancelled ?? 0}건 · 일정 미확인 {counted.undated ?? 0}건은 건수에서 제외했어요</span>}
+            {events && isStale(events) && <span role="alert" className="mt-1 flex flex-wrap items-center gap-2 text-amber-950">최신 행사 일정을 불러오지 못해 {timeLabel(events.collectedAt)} 기준 정보를 보여드려요.<button type="button" className="region-button" onClick={result.retry}>다시 불러오기</button></span>}</>
+          : "기간 전체의 행사 일정을 확인하지 못해 건수를 집계하지 않았어요"}
       </dd>
     </dl>}
     {data && events && events.items.length > 0 && <ul className="space-y-1">{events.items.map(e => <li key={e.id} className="rounded-lg bg-paper p-2">

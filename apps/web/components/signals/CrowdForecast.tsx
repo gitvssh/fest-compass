@@ -45,14 +45,14 @@ function Complete({ data, region, all, onAll }: { data: Forecast; region: Region
   const top = data.spots[0], spots = all ? data.spots : data.spots.slice(0, TOP);
   const columns = { gridTemplateColumns: `repeat(${data.days.length}, minmax(0, 1fr))` };
   return <>
-    {data.basis && <p className="text-sm">{data.basis.parentOf} 관광지는 {data.basis.name} 전체로 예측돼 있어 {data.basis.name} 기준으로 보여 줘요.</p>}
+    {data.basis && <p className="text-sm">{data.basis.parentOf} 관광지는 {data.basis.name} 단위로 묶여 예측되므로 {data.basis.name} 전체 기준으로 보여드려요.</p>}
     <dl className="grid gap-2 sm:grid-cols-2">
-      {best && <div className="rounded-xl bg-paper px-3 py-2"><dt className="text-xs text-muted">관광지 평균이 가장 높은 날</dt><dd className="font-extrabold">{dayWithWeekday(data.days[best.i])} · 평균 {whole(best.v)}</dd></div>}
-      <div className="rounded-xl bg-paper px-3 py-2"><dt className="text-xs text-muted">30일 평균이 가장 높은 곳</dt><dd className="font-extrabold">{top.name} · 평균 {whole(top.mean)}</dd></div>
+      {best && <div className="rounded-xl bg-paper px-3 py-2"><dt className="text-xs text-muted">평균 붐빔 수치가 가장 높은 날</dt><dd className="font-extrabold">{dayWithWeekday(data.days[best.i])} · 평균 {whole(best.v)}</dd></div>}
+      <div className="rounded-xl bg-paper px-3 py-2"><dt className="text-xs text-muted">30일 평균 수치가 가장 높은 곳</dt><dd className="font-extrabold">{top.name} · 평균 {whole(top.mean)}</dd></div>
     </dl>
     <div className="space-y-2">
-      <h4 className="text-sm font-extrabold">날마다 관광지 평균</h4>
-      <div role="img" aria-label={`날마다 관광지 평균 예측. ${data.days.map((d, i) => `${dayWithWeekday(d)} ${data.daily[i] === null ? "값 없음" : whole(data.daily[i]!)}`).join(", ")}`} className="space-y-1">
+      <h4 className="text-sm font-extrabold">날짜별 관광지 평균</h4>
+      <div role="img" aria-label={`날짜별 관광지 평균 예측. ${data.days.map((d, i) => `${dayWithWeekday(d)} ${data.daily[i] === null ? "값 없음" : whole(data.daily[i]!)}`).join(", ")}`} className="space-y-1">
         <div aria-hidden="true" className="grid h-20 items-end gap-px" style={columns}>
           {data.daily.map((v, i) => <span key={data.days[i]} className={`block rounded-t ${weekend(data.days[i]) ? "bg-amber-600" : "bg-amber-400"}`} style={{ height: `${v === null ? 0 : Math.max(2, Math.min(100, v))}%` }} />)}
         </div>
@@ -71,7 +71,7 @@ function Complete({ data, region, all, onAll }: { data: Forecast; region: Region
           <span role="img" aria-label={`${s.name} 30일 예측. ${data.days.map((d, i) => `${dayWithWeekday(d)} ${s.rates[i] === null ? "값 없음" : whole(s.rates[i]!)}`).join(", ")}`} className="grid h-4 gap-px" style={columns}>
             {s.rates.map((r, i) => <span key={data.days[i]} aria-hidden="true" className={`block ${weekend(data.days[i]) ? "outline outline-1 -outline-offset-1 outline-ink/10" : ""}`} style={{ background: shade(r) }} />)}
           </span>
-          <span className="text-xs tabular-nums text-muted sm:text-right">평균 <b className="text-ink">{whole(s.mean)}</b> · 최고 {whole(s.peak.rate)} {dayWithWeekday(s.peak.date)}</span>
+          <span className="text-xs tabular-nums text-muted sm:text-right">평균 <b className="text-ink">{whole(s.mean)}</b> · 최고 {whole(s.peak.rate)} ({dayWithWeekday(s.peak.date)})</span>
         </li>)}
       </ol>
       {data.spots.length > TOP && <button type="button" className="region-button" aria-expanded={all} onClick={() => onAll(!all)}>{all ? `상위 ${TOP}곳만 보기` : `${data.spots.length}곳 모두 보기`}</button>}
@@ -90,12 +90,12 @@ function Complete({ data, region, all, onAll }: { data: Forecast; region: Region
 }
 
 function Criteria({ data }: { data: Forecast | null }) {
-  return <InfoDialog label="기준" title="관광지 붐빔 예측의 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
+  return <InfoDialog label="예측 기준 보기" title="관광지 붐빔 예측 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
     <ul className="list-disc space-y-2 pl-5">
-      <li>한국관광공사가 KT 이동통신 자료(2018년부터)의 패턴으로 관광지별 앞으로 30일의 방문 집중률을 예측한 값이에요.</li>
-      <li>관광지마다 그 관광지가 가장 붐비는 때를 100으로 본 상대값이라, 관광지끼리 방문자 수를 견주는 값이 아니에요.</li>
-      <li>평일·공휴일·휴가철 같은 시기 특성을 반영한 기계학습 추정이라 실제 방문과 다를 수 있어요. 축제 방문객 수 예측도 아니에요.</li>
-      <li>날마다 평균은 그날 값이 있는 관광지들의 평균이에요.</li>
+      <li>한국관광공사가 2018년부터 쌓인 KT 이동통신 자료를 바탕으로, 앞으로 30일 동안 각 관광지가 얼마나 붐빌지(방문 집중률) 예측한 값이에요.</li>
+      <li>각 관광지에서 가장 붐비는 때를 100으로 잡은 상대 수치이므로, 다른 관광지와 실제 방문자 수를 비교하는 값은 아니에요.</li>
+      <li>평일·공휴일·휴가철 같은 시기 특성을 반영해 기계학습으로 추정한 값이라 실제 방문과 다를 수 있으며, 축제 방문객 수를 예측한 값도 아니에요.</li>
+      <li>날짜별 평균은 그날 예측값이 있는 관광지들만 모아 계산한 평균이에요.</li>
     </ul>
     <p>자료: <a className="font-bold text-blue underline" href="https://www.data.go.kr/data/15128555/openapi.do" target="_blank" rel="noreferrer">한국관광공사 관광지 집중률 방문자 추이 예측 ↗</a>{data?.source ? ` · ${timeLabel(data.source.collectedAt)} 조회` : ""}</p>
   </InfoDialog>;

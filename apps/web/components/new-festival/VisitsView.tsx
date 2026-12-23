@@ -63,7 +63,7 @@ export function VisitsView() {
   }, [saved, data]);
 
   const years = data?.years ?? [];
-  const options = [...years.map(y => ({ year: y.year, label: `${y.year}년${y.complete ? "" : ` (${y.observedDays}/${y.days}일 값 있음)`}` }))];
+  const options = [...years.map(y => ({ year: y.year, label: `${y.year}년${y.complete ? "" : ` (${y.observedDays}/${y.days}일 자료 있음)`}` }))];
   if (shownYear !== null && !years.some(y => y.year === shownYear)) options.push({ year: shownYear, label: `${shownYear}년 (자료 없음)` });
   options.sort((a, b) => a.year - b.year);
   const [draft, setDraft] = useState(shownYear === null ? "" : String(shownYear));
@@ -107,21 +107,21 @@ export function VisitsView() {
   return <section aria-labelledby="new-visits-heading" className="space-y-4">
     <div>
       <h2 id="new-visits-heading" ref={heading} tabIndex={-1} className="text-xl font-extrabold">{region.districtName} 방문 흐름</h2>
-      <p className="text-sm text-muted">{region.name} 전체 외지인 방문 · {annual ? "" : "일평균 명/일 · "}통신 기반 추정 · 지난 관측값</p>
+      <p className="text-sm text-muted">{region.name} 전체 외지인 방문 · {annual ? "" : "일평균(명/일) · "}통신 기반 추정 · 과거 방문 기록</p>
     </div>
     {options.length > 0 && <form onSubmit={submitYear} className="flex flex-wrap items-end gap-2">
-      <label className="text-sm font-bold" htmlFor={YEAR_SELECT}>관측연도
+      <label className="text-sm font-bold" htmlFor={YEAR_SELECT}>조회 연도
         <select id={YEAR_SELECT} className="workspace-input mt-1 block" value={draft} onChange={e => setDraft(e.target.value)}>
           {draft === "" && <option value="">연도 선택</option>}
           {options.map(o => <option key={o.year} value={o.year}>{o.label}</option>)}
         </select>
       </label>
-      <button type="submit" className="region-button" disabled={!draft || Number(draft) === year}>연도 보기</button>
+      <button type="submit" className="region-button" disabled={!draft || Number(draft) === year}>이 연도 보기</button>
     </form>}
     <LoadState loading={result.loading} failure={result.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="방문 자료를" onRetry={result.retry} />
 
     {data && !hasValues && <div className="region-card space-y-2 text-sm">
-      <p>{data.status === "not-selected" ? "모든 날짜의 값이 있는 연도가 없어요. 볼 관측연도를 골라 주세요."
+      <p>{data.status === "not-selected" ? "1년 전체 자료가 모두 있는 해가 없어 연도를 자동으로 고르지 않았어요. 위에서 살펴볼 연도를 골라 주세요."
         : data.year !== null ? (annual ? `${data.year}년 월·요일별 방문 자료가 없어요.` : `${data.year}년 ${region.districtName} 방문 자료가 없어요.`) : `${region.districtName}의 방문 자료가 없어요.`}</p>
       {changeYear && <div className="flex flex-wrap gap-2">{changeYear}</div>}
     </div>}
@@ -131,7 +131,7 @@ export function VisitsView() {
       <section aria-labelledby="new-monthly-heading" className="region-card space-y-3">
         <div>
           <h3 id="new-monthly-heading" tabIndex={-1} className="text-lg font-extrabold">{shownYear}년 월별 일평균</h3>
-          <p className="text-sm text-muted">{region.districtName} 외지인 방문 · 명/일 · 추정{data.status === "partial" ? " · 값이 없는 날이 있는 연도" : ""}</p>
+          <p className="text-sm text-muted">{region.districtName} 외지인 방문 · 명/일 · 추정{data.status === "partial" ? " · 일부 날짜 자료가 비어 있는 연도" : ""}</p>
         </div>
         <MonthChart months={months} selected={observedMonth} onSelect={m => setObservedMonth(m)} />
         <div role="group" aria-label="일별 값을 볼 달" className="flex flex-wrap gap-1.5">
@@ -155,12 +155,12 @@ export function VisitsView() {
 
       </div>
       <div className="flex flex-wrap gap-2">
-        <InfoDialog label="출처·산식 보기" title="방문 자료 출처와 계산">
-          <p>대상: {region.name} 전체의 날짜별 외지인 방문(통신 기반 추정). 지난 관측값이며 앞으로의 방문 전망이나 축제 관람객 수가 아니에요. 공휴일과 기존 행사 기간이 포함돼 있어요.</p>
-          <p>월별 일평균 = 그 달 날짜별 값의 합 ÷ 그 달의 날짜 수. 값이 없는 날이 있는 달은 평균을 만들지 않아요.</p>
-          <p>요일별 일평균 = 그 해 해당 요일 날짜의 값 합 ÷ 그 해 해당 요일의 날짜 수. 한 해 모든 날짜의 값이 있을 때만 만들어요.
+        <InfoDialog label="출처·계산 방법 보기" title="방문 자료 출처와 계산 방법">
+          <p>대상: {region.name} 전체의 날짜별 외지인 방문(통신 기반 추정). 과거 방문 기록을 추정한 값이며 앞으로의 방문 전망이나 축제 관람객 수가 아니에요. 공휴일과 기존 행사 기간이 포함돼 있어요.</p>
+          <p>월별 일평균 = 그 달의 일별 방문 합계 ÷ 그 달의 날짜 수. 하루라도 자료가 비어 있는 달은 평균을 계산하지 않아요.</p>
+          <p>요일별 일평균 = 그 해 같은 요일의 방문 합계 ÷ 그 해 해당 요일 수. 1년 전체 날짜의 자료가 모두 있을 때만 계산해요.
             {weekdays?.items.length ? ` ${shownYear}년 날짜 수: ${mondayFirst(weekdays.items).map(w => `${w.label} ${w.days}일`).join(" · ")}.` : ""}</p>
-          <p>값이 0인 날은 0으로 계산하고, 값이 없는 날은 0으로 채우지 않아요.</p>
+          <p>집계값이 0인 날은 0으로 계산하고, 자료가 비어 있는 날은 0으로 채우지 않아요.</p>
           {data.source && <p>자료: <a className="font-bold text-blue underline" href={data.source.url} target="_blank" rel="noreferrer">{data.source.title} ↗</a>
             {data.source.collectedAt ? ` · 수집 ${timeLabel(data.source.collectedAt)}` : ""}{data.source.checkedAt ? ` · 확인 ${dateOnly(data.source.checkedAt)}` : ""}</p>}
           <p className="text-xs text-muted">{timeLabel(data.retrievedAt)} 조회</p>

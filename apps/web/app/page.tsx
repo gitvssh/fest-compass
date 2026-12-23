@@ -64,7 +64,7 @@ export default async function HomePage() {
             />
             <h2 className="text-2xl font-extrabold">기존 축제 개선</h2>
             <p className="mt-2 text-base leading-7 text-muted">지난 개최 때의 지역 방문과 주변 관광자원을 살펴보고, 다음 개최 시기를 비교합니다.</p>
-            <p className="mb-6 mt-3 inline-flex items-center gap-2 self-start rounded-full bg-teal-soft/70 px-3 py-1.5 text-sm font-bold text-[#11564f]"><Printer aria-hidden="true" size={15} />얻는 것 · {EXISTING_GUIDE.outcome}</p>
+            <p className="mb-6 mt-3 inline-flex items-center gap-2 self-start rounded-full bg-teal-soft/70 px-3 py-1.5 text-sm font-bold text-[#11564f]"><Printer aria-hidden="true" size={15} />결과물 · {EXISTING_GUIDE.outcome}</p>
             <Link href="/existing/search" className="region-button mt-auto min-h-11 self-start border-blue bg-blue px-5 text-white hover:border-[#164ea1] hover:bg-[#164ea1]">기존 축제 찾기 →</Link>
           </li>
           <li className="flex min-w-0 flex-col rounded-2xl border border-ink/10 bg-white p-5 lg:p-7">
@@ -80,7 +80,7 @@ export default async function HomePage() {
             />
             <h2 className="text-2xl font-extrabold">새 축제 기획</h2>
             <p className="mt-2 text-base leading-7 text-muted">지역의 관광자원과 방문 추세를 탐색하고, 새로운 축제의 장소와 시기를 검토합니다.</p>
-            <p className="mb-6 mt-3 inline-flex items-center gap-2 self-start rounded-full bg-teal-soft/70 px-3 py-1.5 text-sm font-bold text-[#11564f]"><Printer aria-hidden="true" size={15} />얻는 것 · {NEW_GUIDE.outcome}</p>
+            <p className="mb-6 mt-3 inline-flex items-center gap-2 self-start rounded-full bg-teal-soft/70 px-3 py-1.5 text-sm font-bold text-[#11564f]"><Printer aria-hidden="true" size={15} />결과물 · {NEW_GUIDE.outcome}</p>
             <Link href="/new" className="region-button mt-auto min-h-11 self-start border-blue bg-blue px-5 text-white hover:border-[#164ea1] hover:bg-[#164ea1]">지역부터 살펴보기 →</Link>
           </li>
         </ul>
@@ -128,19 +128,19 @@ export default async function HomePage() {
       </section>
 
       <details className="rounded-2xl border border-ink/10 bg-white px-5 sm:px-6">
-        <summary className="min-h-14 cursor-pointer py-4 text-base font-bold">참고 자료</summary>
+        <summary className="min-h-14 cursor-pointer py-4 text-base font-bold">방문 예측 실험과 공개 운영 기록 예시</summary>
         <div className="border-t border-ink/10 py-6">
           <h2 className="mb-4 text-xl font-extrabold">실제 자료와 예측 살펴보기</h2>
           <div className="mb-8 grid gap-4 lg:grid-cols-2">
             <Link href="/forecast" className="block rounded-xl border border-ink/10 p-5 hover:bg-paper">
               <p className="text-sm text-muted">실제 자료로 학습한 예측 실험</p>
               <h3 className="mt-2 text-lg font-bold">논산딸기축제 방문 추세 비교 →</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">3년의 지역 방문 이력으로 만든 모델과 단순 기준의 오차를 확인하세요. 2025년 사례이며 운영 적용은 검증이 필요합니다.</p>
+              <p className="mt-2 text-sm leading-6 text-muted">3년 치 지역 방문 자료로 만든 예측 모델과 단순 계산 기준의 오차를 비교합니다. 2025년 사례이며, 실제 축제 운영에 적용하려면 추가 검증이 필요합니다.</p>
             </Link>
             <Link href="/forecast/records" className="block rounded-xl border border-ink/10 p-5 hover:bg-paper">
-              <p className="text-sm text-muted">발행 당시 입력과 모델 보존</p>
+              <p className="text-sm text-muted">예측 시점의 입력 자료와 모델 보존</p>
               <h3 className="mt-2 text-lg font-bold">논산 수집 자료와 사전 예측 기록 →</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">수집 상태와 자료의 기준일·누락을 확인하고, 일반 날짜의 사전 예측을 이후 관측과 비교하세요.</p>
+              <p className="mt-2 text-sm leading-6 text-muted">자료 수집 상태와 기준일·누락 여부를 확인하고, 평소 날짜에 미리 예측한 값과 이후 수집된 실제 자료를 비교합니다.</p>
             </Link>
           </div>
           <h2 className="mb-2 text-xl font-extrabold">공개 운영 기록 예시</h2>
@@ -162,7 +162,7 @@ export default async function HomePage() {
                   ) : null}
                   {festival.isDemo ? (
                     <span className="rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-ink">
-                      90초 데모
+                      90초 둘러보기
                     </span>
                   ) : null}
                   <span className="rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-ink">
@@ -175,7 +175,7 @@ export default async function HomePage() {
                 </p>
                 {festival.clonedFromId ? (
                   <p className="mt-1 text-sm text-muted">
-                    {festivalNames.get(festival.clonedFromId) ?? "이전 행사"}에서 복제
+                    {festivalNames.get(festival.clonedFromId) ?? "이전 행사"} 기록을 이어받음
                   </p>
                 ) : null}
               </div>
@@ -194,7 +194,7 @@ export default async function HomePage() {
 }
 
 function labelBadge(level: string) {
-  if (level === "L2") return "L2 시간·구역 실측";
-  if (level === "L1") return "L1 총계 실측";
-  return "L0 가정 모드";
+  if (level === "L2") return "L2 시간대·구역별 실측";
+  if (level === "L1") return "L1 전체 합계 실측";
+  return "L0 예상치 가정";
 }

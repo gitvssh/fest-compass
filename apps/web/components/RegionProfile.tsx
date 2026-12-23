@@ -19,7 +19,7 @@ export function RegionProfileCards({ profile, officialUrl }: { profile: Profile;
     {profile.visitors ? <Visitors profile={profile} officialUrl={officialUrl} />
       : <section aria-labelledby="region-visitors" className="region-card space-y-2">
         <Heading id="region-visitors" icon={Luggage} tone="blue" title={`${profile.name} 외지인 방문객`} note={rangeText(profile)} />
-        <p className="text-sm">이 지역은 외지인 방문객의 거주지·읍면동 자료가 아직 없어요.</p>
+        <p className="text-sm">이 지역은 외지인 방문객의 거주지·읍면동별 자료가 아직 없어요. 함께 표시된 관광 소비 자료를 참고해 주세요.</p>
       </section>}
   </div>;
 }
@@ -61,23 +61,23 @@ function Spending({ profile, officialUrl }: { profile: Profile; officialUrl: str
   const s = profile.spending;
   return <section aria-labelledby={REGION_SECTION_ID} className="region-card space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <Heading id={REGION_SECTION_ID} icon={CreditCard} tone="amber" title={`${profile.name} 관광 소비`} note={`${profile.name} 전체 · 해마다 합계와 ${rangeText(profile)} 업종·읍면동 비율`} />
+      <Heading id={REGION_SECTION_ID} icon={CreditCard} tone="amber" title={`${profile.name} 관광 소비`} note={`${profile.name} 전체 · 연도별 합계와 ${rangeText(profile)} 업종·읍면동 비율`} />
       <InfoDialog label="기준" title="지역 관광 소비의 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
         <ul className="list-disc space-y-2 pl-5">
-          <li>데이터랩의 지역 관광소비예요. {profile.name} 전체에서 쓴 관광 소비라 축제장에서 쓴 돈만 뜻하지 않아요.</li>
-          <li>업종·읍면동 비율과 같은 시도 순위는 {rangeText(profile)}을 모두 더한 값 기준이에요. 해마다 합계를 더한 값과 맞춰 확인했어요.</li>
-          <li>순위는 데이터랩이 함께 준 같은 시도 목록 안의 순위예요. 목록에 구가 따로 있으면 구도 한 곳으로 셌어요.</li>
-          <li>데이터랩은 2026년 5월에 관광소비 제공 기준을 바꾼다고 알렸어요. 이 자료는 그 뒤에 받은 것이에요.</li>
+          <li>한국관광 데이터랩의 지역 관광소비 자료예요. {profile.name} 전체에서 발생한 소비이므로 축제장에서만 지출한 금액은 아니에요.</li>
+          <li>업종·읍면동 비율과 같은 시도 내 순위는 {rangeText(profile)} 합계 기준이며, 연도별 합계를 모두 더한 값과 맞아요.</li>
+          <li>순위는 데이터랩이 함께 제공한 같은 시도 목록 기준이에요. 목록에 구가 별도로 있으면 구도 각각 한 곳으로 계산했어요.</li>
+          <li>데이터랩은 2026년 5월에 관광소비 제공 기준을 변경한다고 안내했으며, 이 자료는 기준 변경 이후에 내려받았어요.</li>
         </ul>
-        <p>자료: <a className="font-bold text-blue underline" href={officialUrl} target="_blank" rel="noreferrer">한국관광 데이터랩 지역 데이터 ↗</a> · 내려받은 날 {s.downloadDate} · 원문 CSV <a className="font-bold text-blue underline" href={s.links.trend} target="_blank" rel="noreferrer">해마다 ↗</a> · <a className="font-bold text-blue underline" href={s.links.industries} target="_blank" rel="noreferrer">업종 ↗</a> · <a className="font-bold text-blue underline" href={s.links.areas} target="_blank" rel="noreferrer">읍면동 ↗</a> · <a className="font-bold text-blue underline" href={s.links.province} target="_blank" rel="noreferrer">같은 시도 ↗</a></p>
+        <p>자료: <a className="font-bold text-blue underline" href={officialUrl} target="_blank" rel="noreferrer">한국관광 데이터랩 지역 데이터 ↗</a> · 내려받은 날 {s.downloadDate} · 원문 CSV <a className="font-bold text-blue underline" href={s.links.trend} target="_blank" rel="noreferrer">연도별 ↗</a> · <a className="font-bold text-blue underline" href={s.links.industries} target="_blank" rel="noreferrer">업종 ↗</a> · <a className="font-bold text-blue underline" href={s.links.areas} target="_blank" rel="noreferrer">읍면동 ↗</a> · <a className="font-bold text-blue underline" href={s.links.province} target="_blank" rel="noreferrer">같은 시도 ↗</a></p>
       </InfoDialog>
     </div>
     <RankLine text={`같은 시도 목록 ${s.rank.count}곳 중 ${s.rank.position}위 · ${rangeText(profile)} 합계`} />
     {/* Side by side only while the card is full width (before the two region cards sit next to each other). */}
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
       <div className="space-y-2">
-        <h4 className="text-sm font-extrabold">해마다 관광 소비</h4>
-        <ShareBars label={`${profile.name} 해마다 관광 소비`} rows={s.years.map(y => ({ key: String(y.year), name: `${y.year}년`, value: y.total, text: eok(y.total) }))} color="bg-amber-500" columns="grid-cols-[3.5rem_minmax(0,1fr)_6.5rem]" />
+        <h4 className="text-sm font-extrabold">연도별 관광 소비</h4>
+        <ShareBars label={`${profile.name} 연도별 관광 소비`} rows={s.years.map(y => ({ key: String(y.year), name: `${y.year}년`, value: y.total, text: eok(y.total) }))} color="bg-amber-500" columns="grid-cols-[3.5rem_minmax(0,1fr)_6.5rem]" />
       </div>
       <div className="space-y-2">
         <h4 className="text-sm font-extrabold">업종별 비율</h4>
@@ -86,11 +86,11 @@ function Spending({ profile, officialUrl }: { profile: Profile; officialUrl: str
     </div>
     <TopAreas title={`관광 소비가 많은 읍면동 상위 ${Math.min(TOP, s.areas.length)}곳`} rows={s.areas} color="bg-amber-500" />
     <div className="flex flex-wrap items-start gap-2">
-      <Disclosure label="해마다·업종 표 보기">
+      <Disclosure label="연도별·업종별 표 보기">
         <div className="space-y-3">
-          <TableScroll label={`${profile.name} 해마다 관광 소비 표`}>
+          <TableScroll label={`${profile.name} 연도별 관광 소비 표`}>
             <table className="w-full min-w-[280px] border-collapse text-sm">
-              <caption className="px-3 py-2 text-left font-bold">해마다 관광 소비(원문 천 원)</caption>
+              <caption className="px-3 py-2 text-left font-bold">연도별 관광 소비 (원문 단위: 천 원)</caption>
               <thead><tr className="bg-paper text-left"><th scope="col" className="px-3 py-2">연도</th><th scope="col" className="px-3 py-2 text-right">천 원</th><th scope="col" className="px-3 py-2 text-right">억 원</th></tr></thead>
               <tbody>{s.years.map(y => <tr key={y.year} className="border-t border-ink/10"><th scope="row" className="px-3 py-1.5 text-left font-normal">{y.year}</th><td className="px-3 py-1.5 text-right tabular-nums">{y.total.toLocaleString("ko-KR")}</td><td className="px-3 py-1.5 text-right tabular-nums">{eok(y.total)}</td></tr>)}</tbody>
             </table>
@@ -122,17 +122,17 @@ function Visitors({ profile, officialUrl }: { profile: Profile; officialUrl: str
       <Heading id="region-visitors" icon={Luggage} tone="blue" title={`${profile.name} 외지인 방문객`} note={`${rangeText(profile)} 합계 · 이동통신 기반 추정`} />
       <InfoDialog label="기준" title="외지인 방문객 자료의 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
         <ul className="list-disc space-y-2 pl-5">
-          <li>외지인(다른 시군구 주민)이 {profile.name}에 온 것을 이동통신 자료로 추정한 값이에요. 축제 방문객만 뜻하지 않아요.</li>
-          <li>거주지는 외지인 방문 전체를 100으로 본 비율이에요. 데이터랩 목록 {v.listed}곳 중 상위 {v.origins.length}곳을 보이고 나머지는 그 밖으로 더했어요.</li>
-          <li>읍면동 비율은 한 사람이 여러 읍면동을 들르면 각각 세는 값이라 인원으로 바꾸지 않았어요.</li>
-          <li>순위는 같은 시도 목록 안의 외지인 방문 합계({rangeText(profile)}) 순위예요.</li>
+          <li>외지인(다른 시군구 주민)이 {profile.name}에 방문한 규모를 이동통신 자료로 추정한 값이에요. 축제 방문객만 뜻하지는 않아요.</li>
+          <li>거주지 비율은 전체 외지인 방문을 100%로 본 값이에요. 데이터랩 목록 {v.listed}곳 중 상위 {v.origins.length}곳을 표시하고 나머지는 ‘그 밖’으로 묶어 합산했어요.</li>
+          <li>읍면동 비율은 한 사람이 여러 읍면동을 들르면 각각 집계되므로 인원수로 환산하지 않았어요.</li>
+          <li>순위는 같은 시도 목록 내 외지인 방문 합계({rangeText(profile)}) 기준이에요.</li>
         </ul>
         <p>자료: <a className="font-bold text-blue underline" href={officialUrl} target="_blank" rel="noreferrer">한국관광 데이터랩 지역 데이터 ↗</a> · 내려받은 날 {v.downloadDate} · 원문 CSV <a className="font-bold text-blue underline" href={v.links.origins} target="_blank" rel="noreferrer">거주지 ↗</a> · <a className="font-bold text-blue underline" href={v.links.areas} target="_blank" rel="noreferrer">읍면동 ↗</a> · <a className="font-bold text-blue underline" href={v.links.province} target="_blank" rel="noreferrer">같은 시도 ↗</a></p>
       </InfoDialog>
     </div>
     <RankLine text={`외지인 방문 · 같은 시도 목록 ${v.rank.count}곳 중 ${v.rank.position}위`} />
     <div className="space-y-2">
-      <h4 className="text-sm font-extrabold">어디서 왔나 · 거주지 상위 {v.origins.length}곳</h4>
+      <h4 className="text-sm font-extrabold">방문객 거주지 상위 {v.origins.length}곳</h4>
       <ShareBars label={`${profile.name} 외지인 방문객 거주지`} rows={v.origins.map(o => ({ key: `${o.province}-${o.district}`, name: `${o.province} ${o.district}`, value: o.share, text: pct(o.share) }))} color="bg-blue" />
       {v.otherShare > 0 && <p className="text-xs text-muted">그 밖 {v.listed - v.origins.length}곳 {pct(v.otherShare)}</p>}
     </div>

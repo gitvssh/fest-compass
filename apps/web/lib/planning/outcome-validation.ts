@@ -11,7 +11,7 @@ const date = (v: unknown) => str(v, 10) && (v === "" || day(v));
 const member = (v: unknown, keys: object) => typeof v === "string" && Object.hasOwn(keys, v);
 export function resultNumber(v: string): number | null {
   if (v === "") return null;
-  check(typeof v === "string" && /^\d{1,16}(?:\.\d{1,6})?$/.test(v) && Number(v) <= Number.MAX_SAFE_INTEGER, "결과 값은 음수·쉼표 없이 안전한 범위의 숫자로 입력하세요.");
+  check(typeof v === "string" && /^\d{1,16}(?:\.\d{1,6})?$/.test(v) && Number(v) <= Number.MAX_SAFE_INTEGER, "결과 값은 음수 부호나 쉼표 없이 입력 한도 안의 숫자로 적어 주세요(소수점 아래 6자리까지).");
   return Number(v);
 }
 function value(v: ResultValue, money = false) {

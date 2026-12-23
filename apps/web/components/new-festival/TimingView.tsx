@@ -41,7 +41,7 @@ export function TimingView() {
   return <section aria-labelledby="new-timing-heading" className="space-y-4">
     <div>
       <h2 id="new-timing-heading" ref={heading} tabIndex={-1} className="text-xl font-extrabold">{region.districtName} 개최 시기</h2>
-      <p className="text-sm text-muted">달력에서 요일·공휴일·등록 행사를 살펴봐요. 후보 기간은 필요할 때만 추가해요.</p>
+      <p className="text-sm text-muted">달력에서 요일·공휴일·등록된 행사를 확인하고, 검토할 후보 기간이 있을 때만 추가해 보세요.</p>
     </div>
     <ScheduleCalendar region={region} month={month} result={schedule} onMonth={setMonth} heading={calendarHeading} />
     <CandidatePeriods region={region} candidates={candidates} onChange={setCandidates}

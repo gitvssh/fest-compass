@@ -53,7 +53,7 @@ export default async function LedgerPage({ params }: { params: Promise<{ id: str
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-blue">D-3 계획</p>
-            <h2 className="text-xl font-extrabold">대응 트리거</h2>
+            <h2 className="text-xl font-extrabold">상황별 사전 대응 기준</h2>
           </div>
           <KindBadge kind="assumption" />
         </div>
@@ -125,7 +125,7 @@ export default async function LedgerPage({ params }: { params: Promise<{ id: str
           <div className="flex gap-2"><KindBadge kind="assumption" /><KindBadge kind="measured" /></div>
         </div>
         <p className="mb-3 text-sm text-muted">
-          유입 가정 기준 <EmptyValue value={inflow?.baseValue} suffix="명" />. 실제값은 주최 입력입니다. KTO 지역방문자를 입장객으로 넣지 마세요.
+          유입 가정 기준값은 <EmptyValue value={inflow?.baseValue} suffix="명" />이며, 실제값은 주최 측이 직접 입력한 수치입니다. 한국관광공사(KTO) 지역방문자 수는 행사장 입장객과 다르므로 실제 입장객으로 입력하지 않습니다.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
@@ -186,10 +186,10 @@ export default async function LedgerPage({ params }: { params: Promise<{ id: str
             </div>
           ) : (
             <p className="rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral">
-              L2 라벨과 연결된 시간대·구역 실측 행이 없습니다. 라벨 근거를 점검하세요.
+              시간대·구역별 실측 단계(L2)로 분류되어 있으나 등록된 시간대·구역별 실측 기록이 없습니다. 실측 기록이 누락되었는지 또는 실측 자료 수준 설정이 맞는지 확인해 주세요.
             </p>
           )}
-          <p className="mt-3 text-xs text-muted">같은 지표·단위 안에서만 실제값의 최대 구간을 표시하며 인과효과는 주장하지 않습니다.</p>
+          <p className="mt-3 text-xs text-muted">같은 지표와 단위 안에서 실제 측정값이 가장 큰 시간대·구역만 보여주며, 특정 조치의 인과적 효과를 뜻하지는 않습니다.</p>
         </section>
       ) : null}
 

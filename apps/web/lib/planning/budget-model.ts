@@ -45,11 +45,11 @@ export const scopeKnown = (s: CostScope) => s.kind !== "unknown" && !!normalize(
 export function scopeKey(s: CostScope): string { return JSON.stringify([s.kind, normalize(s.name), normalize(s.includes), normalize(s.excludes), normalize(s.departments)]); }
 export function fundingIssue(b: Budget): string {
   if (!b.fundingUnique) return "재원 중복 여부 미확인";
-  const ancestors = (f: Funding) => { const ids: string[] = []; let p = f.parentId; while (p) { if (p === f.id || ids.includes(p)) throw new Error("상위 재원이 순환합니다."); ids.push(p); p = b.funds.find(x => x.id === p)?.parentId ?? ""; } return ids; };
+  const ancestors = (f: Funding) => { const ids: string[] = []; let p = f.parentId; while (p) { if (p === f.id || ids.includes(p)) throw new Error("상위 재원과 하위 재원이 서로 물려 있습니다. 상위 재원 선택을 다시 확인해 주세요."); ids.push(p); p = b.funds.find(x => x.id === p)?.parentId ?? ""; } return ids; };
   try { b.funds.forEach(ancestors); } catch (e) { return (e as Error).message; }
   const included = b.funds.filter(f => f.included);
-  if (included.some(f => !f.sourceId.trim())) return "합산할 재원 식별 메모를 입력하세요.";
-  if (new Set(included.map(f => f.sourceId.trim())).size !== included.length) return "같은 재원 식별 메모가 중복되어 합산을 보류합니다.";
+  if (included.some(f => !f.sourceId.trim())) return "합산할 지원금 구분 메모를 입력하세요.";
+  if (new Set(included.map(f => f.sourceId.trim())).size !== included.length) return "같은 지원금 구분 메모가 중복되어 합산을 보류합니다.";
   for (const f of included) {
     let parent = b.funds.find(p => p.id === f.parentId); const seen = new Set<string>();
     while (parent && !seen.has(parent.id)) { if (parent.included) return "상위 재원과 하위 분담액을 함께 합산할 수 없습니다."; seen.add(parent.id); parent = b.funds.find(p => p.id === parent!.parentId); }
@@ -72,13 +72,13 @@ export function summarizeBudget(b: Budget, d: PlanDraft, o: Option) {
   let excess: number | null = null, shortage: number | null = null;
   let expensePie = false, fundingPie = false;
   try {
-    if (stale) reasons.push("기획 조건 변경 · 예산·재원 재확인 필요");
-    if (!scopeKnown(b.scope)) reasons.push("전체/부분 범위와 포함 부서를 확인하세요.");
-    if (!b.expensesComplete) reasons.push("지출 전체 항목 확인 전");
+    if (stale) reasons.push("기획 조건이 바뀌어 예산·재원 재확인 필요");
+    if (!scopeKnown(b.scope)) reasons.push("전체·부분 범위와 포함 부서를 확인해 주세요.");
+    if (!b.expensesComplete) reasons.push("지출 항목 누락 여부 확인 전");
     if (missing) reasons.push(`지출 미산정 ${missing}건`);
     if (rows.some(r => r.error)) reasons.push(...rows.filter(r => r.error).map(r => r.error));
     const unique = b.expensesUnique && !duplicateLine(b);
-    if (!unique) reasons.push(b.expensesUnique ? "동일한 지출 행 중복 · 합산 보류" : "지출 항목 중복 여부 미확인");
+    if (!unique) reasons.push(b.expensesUnique ? "같은 지출 항목이 중복되어 합산 보류" : "지출 항목 중복 여부 미확인");
     if (unique) {
       for (const kind of ["included", "excluded", "exempt", "unknown"] as Vat[]) {
         const values = rows.filter(r => r.vat === kind && r.amount !== null).map(r => r.amount!);
@@ -114,7 +114,7 @@ export function summarizeBudget(b: Budget, d: PlanDraft, o: Option) {
 }
 export function compareBudgets(a: Budget, ad: PlanDraft, ao: Option, b: Budget, bd: PlanDraft, bo: Option): { difference: number | null; reason: string } {
   const av = summarizeBudget(a, ad, ao), bv = summarizeBudget(b, bd, bo);
-  if (av.total === null || bv.total === null) return { difference: null, reason: "미산정·중복·기획 조건·범위를 먼저 확인하세요." };
-  if (a.stage !== b.stage || av.vat !== bv.vat || scopeKey(a.scope) !== scopeKey(b.scope)) return { difference: null, reason: "금액 단계·세금·포함 항목/부서 범위가 다릅니다." };
-  return { difference: av.total - bv.total, reason: "같은 정의의 명목 차액 · 물가·효율 보정 없음" };
+  if (av.total === null || bv.total === null) return { difference: null, reason: "미산정 항목·중복 여부·기획 조건·범위를 먼저 확인해 주세요." };
+  if (a.stage !== b.stage || av.vat !== bv.vat || scopeKey(a.scope) !== scopeKey(b.scope)) return { difference: null, reason: "금액 단계·부가세 기준·포함 범위가 달라 차액을 비교하지 않습니다." };
+  return { difference: av.total - bv.total, reason: "같은 기준으로 단순 비교한 차액(물가·효율 미반영)" };
 }

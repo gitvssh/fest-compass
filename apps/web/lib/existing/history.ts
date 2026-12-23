@@ -14,8 +14,8 @@ export const PAD_DEFAULT = 7, PAD_MAX = 30, CUSTOM_WINDOW_MAX = 120;
 export const WITHHELD_MESSAGES: Record<Exclude<EditionState, "available">, string> = {
   "no-dates": "개최일이 확인되지 않은 회차예요",
   "no-history": "이 기간의 방문 자료가 없어요",
-  cancelled: "취소된 회차라 개최기간 평균을 만들지 않아요",
-  incompatible: "지역·지표 정의가 달라 같은 기준으로 비교하지 않아요",
+  cancelled: "취소된 회차라 개최 기간 평균을 계산하지 않아요",
+  incompatible: "집계 지역이나 방문자 계산 방식이 달라 같은 기준으로 비교하지 않아요",
 };
 export const shiftDate = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 export const weekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();

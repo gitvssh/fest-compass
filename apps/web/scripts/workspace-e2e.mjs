@@ -23,18 +23,18 @@ try {
     await page.getByRole("button", { name: "Reject All", exact: true }).click();
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   }
-  await page.getByRole("button", { name: "논산 샘플로 시작" }).click();
+  await page.getByRole("button", { name: "논산 예시로 연습 시작" }).click();
   await page.getByLabel("행사 전체 예상 입장 건수 (건)", { exact: true }).fill("10000");
-  await page.getByLabel("가정의 근거와 집계 기준").fill("입구 계수기 · 재입장 포함 · 행사 전체");
+  await page.getByLabel("예상 근거와 집계 기준").fill("입구 계수기 · 재입장 포함 · 행사 전체");
   await step("운영안 비교");
   for (const i of [1, 2]) {
     const plan = page.getByRole("region", { name: `운영안 ${i}`, exact: true });
-    for (const [label, value] of [["배치 인원 (명)", String(i * 10)], ["셔틀 차량 (대)", "0"], ["운영 회차 (회)", "4"], ["전체 예산 (원)", String(i * 1000000)]]) await plan.getByLabel(label, { exact: true }).fill(value);
+    for (const [label, value] of [["배치 인원 (명)", String(i * 10)], ["셔틀 차량 (대)", "0"], ["운영 횟수 (회)", "4"], ["전체 예산 (원)", String(i * 1000000)]]) await plan.getByLabel(label, { exact: true }).fill(value);
   }
   await page.getByLabel("선택 이유", { exact: true }).fill("예산과 확보 인원에 맞는 안");
   await page.getByLabel("기록 담당자", { exact: true }).fill("운영팀");
   await page.getByRole("button", { name: "운영안 1로 결정 기록" }).click();
-  await visible(page.getByText("선택 당시 가정: 10,000건 · 예산 1,000,000원", { exact: true }));
+  await visible(page.getByText("선택 당시 예상 입장: 10,000건 · 예산 1,000,000원", { exact: true }));
   await page.getByLabel("대응이 필요한 상황").fill("대기열이 표시선을 넘음");
   await page.getByLabel("대응 내용", { exact: true }).fill("입구 안내 인력 보강");
   await page.getByLabel("대응 담당자").fill("안내팀");
@@ -43,7 +43,7 @@ try {
   await step("자료·준비");
   await page.getByLabel("행사 전체 예상 입장 건수 (건)", { exact: true }).fill("20000");
   await step("결정·현장 기록");
-  await visible(page.getByText(/결정 이후 준비 정보가 바뀌었습니다/));
+  await visible(page.getByText(/운영안을 결정한 뒤 기본 정보나 운영안 내용이 수정되었습니다/));
   await step("결과 비교");
   await page.getByLabel("행사 전체 실제 입장 건수 (건)", { exact: true }).fill("0");
   await visible(page.getByText(/실제 값과 출처·측정 방법을 모두 입력하면/));
@@ -86,7 +86,7 @@ try {
   const second = await page.context().newPage();
   await second.goto(`${base}/workspace`);
   await second.getByLabel("장소", { exact: true }).fill("다른 탭에서 수정한 장소");
-  await visible(page.getByText(/다른 탭의 변경을 발견했습니다/));
+  await visible(page.getByText(/다른 탭에서 작업 내용이 바뀌어/));
   await second.close();
   assert.deepEqual(writes, [], "personal drafts must not send writes to the server");
   assert.deepEqual(errors, []);

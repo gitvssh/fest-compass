@@ -10,8 +10,8 @@ export function LoadState({ loading, failure, hasData, retrievedAt, subject, onR
   /** Name of the retry button; give each block its own when several can fail on one screen. */
   retryLabel?: string;
 }) {
-  if (failure === "invalid") return <p role="alert" className="rounded-xl bg-coral-soft p-3 text-sm">조회 조건을 확인하지 못했어요. 조건을 바꿔 다시 선택해 주세요.</p>;
-  if (failure === "notfound") return <p role="alert" className="rounded-xl bg-paper p-3 text-sm">선택한 대상의 자료를 찾지 못했어요.</p>;
+  if (failure === "invalid") return <p role="alert" className="rounded-xl bg-coral-soft p-3 text-sm">선택한 조건으로는 조회할 수 없어요. 조건을 다시 선택해 주세요.</p>;
+  if (failure === "notfound") return <p role="alert" className="rounded-xl bg-paper p-3 text-sm">선택한 축제나 지역의 자료를 찾지 못했어요. 목록에서 다시 선택해 주세요.</p>;
   if (failure && hasData) return <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
     새 자료를 불러오지 못했어요. {timeLabel(retrievedAt ?? null)}에 조회한 결과를 보여드리고 있어요.
     <button type="button" className="region-button" onClick={onRetry}>{retryLabel}</button>

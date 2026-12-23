@@ -69,9 +69,9 @@ export function AssumptionsForm({
         <InputField formId={formId} name="inflowMax" label="최대" type="number" step="any" min="0" state={state} initialValue={inflowMax} />
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <InputField formId={formId} name="dwellHours" label="평균 체류(시간)" type="number" step="0.1" min="0.1" max="24" state={state} initialValue={dwellHours} />
-        <InputField formId={formId} name="operatingHours" label="운영시간" type="number" step="0.1" min="0.1" max="24" state={state} initialValue={operatingHours} />
-        <InputField formId={formId} name="peakRatio" label="피크비율" type="number" step="0.01" min="0.01" max="1" state={state} initialValue={peakRatio} />
+        <InputField formId={formId} name="dwellHours" label="평균 체류 시간(시간)" type="number" step="0.1" min="0.1" max="24" state={state} initialValue={dwellHours} />
+        <InputField formId={formId} name="operatingHours" label="운영 시간(시간)" type="number" step="0.1" min="0.1" max="24" state={state} initialValue={operatingHours} />
+        <InputField formId={formId} name="peakRatio" label="피크 시간대 비율(0.01~1)" type="number" step="0.01" min="0.01" max="1" state={state} initialValue={peakRatio} />
       </div>
       <div className="mt-4">
         <TextareaField formId={formId} name="rationale" label="가정 근거" rows={2} state={state} initialValue={rationale} />
@@ -220,10 +220,10 @@ export function TriggerForm({ festivalId, className = "grid gap-3 md:grid-cols-4
     <form action={action} noValidate className={className}>
       <HiddenField name="festivalId" value={festivalId} />
       <div className="md:col-span-4"><FormFeedback state={state} /></div>
-      <InputField formId={formId} name="condition" label="조건·임계 설명" required state={state} />
+      <InputField formId={formId} name="condition" label="대응 기준·상황" required state={state} />
       <InputField formId={formId} name="plannedAction" label="대응 조치" required state={state} />
       <InputField formId={formId} name="owner" label="책임자" required state={state} />
-      <SubmitButton pendingLabel="등록 중…" className="self-end rounded-2xl bg-navy px-3 py-3 text-sm font-bold text-white disabled:opacity-60">트리거 등록</SubmitButton>
+      <SubmitButton pendingLabel="등록 중…" className="self-end rounded-2xl bg-navy px-3 py-3 text-sm font-bold text-white disabled:opacity-60">대응 기준 등록</SubmitButton>
     </form>
   );
 }
@@ -249,13 +249,13 @@ export function FieldActionForm({
       <SelectField
         formId={formId}
         name="triggerId"
-        label="등록된 트리거"
+        label="등록된 대응 기준"
         state={state}
         emptyLabel="직접 입력"
         options={triggers.map((trigger) => ({ value: trigger.id, label: trigger.condition }))}
-        hint="선택하면 직접 트리거보다 등록된 조건을 우선합니다."
+        hint="선택하면 직접 입력한 상황보다 등록된 대응 기준을 우선 적용합니다."
       />
-      <InputField formId={formId} name="trigger" label="직접 트리거" placeholder="계획 밖 대응이면 입력" state={state} />
+      <InputField formId={formId} name="trigger" label="발생 상황 직접 입력" placeholder="사전 기준에 없는 상황이면 입력" state={state} />
       <InputField formId={formId} name="action" label="조치" required placeholder="우회 동선 개방" state={state} />
       <InputField formId={formId} name="actor" label="담당자" placeholder="현장총괄" state={state} />
       <div className="md:col-span-2 xl:col-span-5"><SubmitButton pendingLabel="조치 기록 중…">조치 기록</SubmitButton></div>

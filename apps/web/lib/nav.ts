@@ -9,13 +9,13 @@ export const NAV_LINKS: NavLink[] = [
 export const PLANNING_LINKS: NavLink[] = [
   { href: "/evidence", label: "담은 근거" },
   { href: "/planning/options", label: "기획 후보" },
-  { href: "/planning/budget", label: "예산·준비" },
-  { href: "/planning/proposal", label: "기획안·출력" },
-  { href: "/planning/outcomes", label: "비용·결과" },
+  { href: "/planning/budget", label: "예산·준비 규모" },
+  { href: "/planning/proposal", label: "기획안 보관·출력" },
+  { href: "/planning/outcomes", label: "비용·결과·다음 회차" },
   { href: "/workspace", label: "내 작업공간" },
 ];
 export const EDITOR_LINKS: NavLink[] = [
-  { href: "/festivals/new", label: "새로 만들기" },
+  { href: "/festivals/new", label: "축제 기록 등록" },
   { href: "/logs", label: "호출 로그" },
 ];
 export const PRIVACY_LINK: NavLink = { href: "/privacy", label: "개인정보·분석" };

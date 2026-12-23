@@ -267,7 +267,7 @@ export default function ResourceMap({ rows, selectedId, anchor, radiusKm, onSele
     </div>
     <div className="space-y-2 p-3 text-[13px] leading-5 text-muted">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="region-button min-h-11" disabled={!engine} onClick={applyCenter}>지도 중심을 기준점으로</button>
+        <button type="button" className="region-button min-h-11" disabled={!engine} onClick={applyCenter}>지도 중심을 기준점으로 정하기</button>
       </div>
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">© OpenStreetMap contributors</a></p>
     </div>

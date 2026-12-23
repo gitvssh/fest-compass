@@ -64,7 +64,7 @@ export function NewShell({ region, children }: { region: RegionRef; children: Re
   return <NewRegionContext.Provider value={value}>
     <div className="space-y-3">
       <header className="space-y-2">
-        <Link href={chooseHref} className="no-print inline-flex text-sm font-bold text-blue underline underline-offset-4">← 지역 다시 고르기</Link>
+        <Link href={chooseHref} className="no-print inline-flex text-sm font-bold text-blue underline underline-offset-4">← 새 축제 기획 처음으로</Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 ref={title} tabIndex={-1} className="text-2xl font-extrabold leading-tight sm:text-3xl">{region.name}</h1>
           <button ref={changeButton} type="button" className="region-button no-print min-h-8 px-2 py-1 text-xs" aria-expanded={changing} aria-controls="new-region-change"

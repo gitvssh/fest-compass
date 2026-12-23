@@ -40,19 +40,19 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
       <FestivalNav festival={festival} current="evidence" />
 
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">사실과 가정을 같은 화면에 두고, 예측 기능은 켜지 않습니다.</p>
+        <p className="text-sm text-muted">확인된 사실과 담당자 가정을 한 화면에서 구분해 보여주며, 자동 예측은 제공하지 않습니다.</p>
         <EditorOnly>
           <form action={refreshEvidenceAction}>
             <input type="hidden" name="festivalId" value={festival.id} />
             <button className="rounded-full bg-white px-4 py-2 text-sm font-bold shadow-card" type="submit">
-              KTO 다시 불러오기
+              한국관광공사 자료 다시 불러오기
             </button>
           </form>
         </EditorOnly>
       </div>
 
       <div className="mb-6 rounded-2xl bg-navy px-5 py-4 text-white">
-        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/60">라벨 게이트</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/60">실측 자료 수준</p>
         <p className="mt-1 text-lg font-extrabold">{labelGateCopy(festival.labelLevel)}</p>
       </div>
 
@@ -70,10 +70,10 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
           </dl>
           <p className="mt-4 text-xs text-muted">
             {ktoSourced
-              ? "출처: KTO detailCommon2 / detailIntro2 · 입장객·예산은 API에 없음"
+              ? "출처: 한국관광공사(KTO) 국문 관광정보(detailCommon2 / detailIntro2) · 입장객 수와 예산은 제공되지 않음"
               : festival.clonedFromId
-                ? "출처: 이전 행사 원장에서 복제된 담당자 입력 · KTO 공식 정보로 표시하지 않음"
-                : "출처: 담당자 직접 입력 · KTO 공식 정보로 확인되지 않음"}
+                ? "출처: 이전 행사 기록에서 복사한 담당자 입력값 · 한국관광공사(KTO) 공식 정보 아님"
+                : "출처: 담당자 직접 입력 · 한국관광공사(KTO) 공식 정보로 확인되지 않음"}
           </p>
         </article>
 
@@ -102,7 +102,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
 
         <article className="rounded-3xl bg-white p-6 shadow-card">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-extrabold">지역 방문 배경선</h2>
+            <h2 className="text-xl font-extrabold">평시·전년 지역 방문 추이</h2>
             <KindBadge kind="observation" />
           </div>
           <Guardrail>
@@ -180,7 +180,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
 
       {festival.quality.length ? (
         <section className="mt-5 rounded-3xl bg-white p-6 shadow-card">
-          <h2 className="mb-3 text-xl font-extrabold">데이터 결측·제약</h2>
+          <h2 className="mb-3 text-xl font-extrabold">자료 누락과 활용 한계</h2>
           <ul className="space-y-2 text-sm">
             {festival.quality.map((row) => (
               <li key={row.id} className="rounded-2xl bg-paper px-4 py-3">
@@ -259,10 +259,10 @@ function SignalSnapshotBlock({
       {showHistorical && historical ? (
         <aside className="mt-3 rounded-xl border border-coral/30 bg-white px-3 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <b className="text-coral">과거 성공 스냅샷 · 참고 전용</b>
+            <b className="text-coral">이전에 불러온 자료 · 참고 전용</b>
             <SnapshotStatusBadge snapshot={historical} />
           </div>
-          <p className="mt-1 text-xs text-muted">최신 근거로 사용하지 않으며, 현재 호출의 빈결과·오류를 덮어쓰지 않습니다.</p>
+          <p className="mt-1 text-xs text-muted">최신 근거로 사용하지 않으며, 최근 조회 결과가 비어 있거나 오류가 나도 이 값으로 대체하지 않습니다.</p>
           <div className="mt-2">{renderValue(historical)}</div>
           <SnapshotMetadata snapshot={historical} />
         </aside>
@@ -299,11 +299,11 @@ function SnapshotMetadata({ snapshot }: { snapshot: Snapshot }) {
 }
 
 function snapshotUnavailableCopy(snapshot: Snapshot) {
-  if (snapshot.status === "empty") return "최신 호출은 정상 처리됐지만 결과가 비어 있습니다.";
+  if (snapshot.status === "empty") return "최근 조회는 정상으로 완료됐지만 해당하는 자료가 없습니다.";
   if (snapshot.status === "error") {
-    return `최신 호출에 실패했습니다. 이전 값을 최신값으로 사용하지 않습니다.${snapshot.rawSummary ? ` · ${snapshot.rawSummary}` : ""}`;
+    return `최근 자료를 불러오지 못했습니다. 이전에 불러온 값을 최신 자료로 대신 쓰지 않습니다.${snapshot.rawSummary ? ` · ${snapshot.rawSummary}` : ""}`;
   }
-  return `현재 상태(${snapshot.status})에서는 값을 표시하지 않습니다.`;
+  return `현재 조회 상태(${snapshot.status})에서는 값을 표시하지 않습니다.`;
 }
 
 function snapshotStatusLabel(status: string) {
@@ -462,9 +462,9 @@ function relatedTitle(item: Record<string, unknown>) {
 }
 
 function labelGateCopy(level: string) {
-  if (level === "L2") return "시간/구역 단위 실측이 있습니다. 피크 재현과 수용량 검증에 사용합니다.";
-  if (level === "L1") return "일별 총계만 있습니다. 시간·구역 정밀예측은 없습니다.";
-  return "실측 라벨이 없습니다. 가정 범위와 시나리오만 사용합니다.";
+  if (level === "L2") return "시간대·구역별 실측 기록이 있습니다. 혼잡 시간대 재현과 수용량 검증에 활용합니다.";
+  if (level === "L1") return "일별 총계 기록만 있습니다. 시간대·구역별 정밀 예측은 제공하지 않습니다.";
+  return "실측 기록이 없습니다. 담당자가 입력한 가정 범위와 운영 시나리오만 사용합니다.";
 }
 
 function readScore(raw?: string) {

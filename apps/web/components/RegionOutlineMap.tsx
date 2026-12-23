@@ -40,8 +40,8 @@ export function RegionOutlineMap({ province, resources, selected, onProvince, on
       {!province && <text x={project(131.1, 37.4)[0]} y={project(131.1, 37.4)[1]} fontSize={size * .58} textAnchor="middle" fill="#334155">울릉도·독도</text>}
     </svg>
     <div className="space-y-2 bg-white/90 p-3 text-xs leading-5 text-muted">
-      {province && <div className="flex flex-wrap gap-2"><button className="region-button" disabled={!changed} onClick={() => { onBounds(bounds); setChanged(false); }}>이 영역의 자료 보기</button><button className="region-button" onClick={() => onBounds(null)}>공간 필터 해제</button></div>}
-      <p>지역 표식은 선택용이며 행정경계가 아닙니다. 확대 지도는 자료의 좌표를 보여주며, 도로·토지 이용과 장소 사용 가능 여부는 별도 확인이 필요합니다.</p>
+      {province && <div className="flex flex-wrap gap-2"><button className="region-button" disabled={!changed} onClick={() => { onBounds(bounds); setChanged(false); }}>이 영역의 자료 보기</button><button className="region-button" onClick={() => onBounds(null)}>조회 영역 해제</button></div>}
+      <p>시도 이름 버튼은 지역 선택용이며 실제 행정경계가 아닙니다. 확대 지도는 자료의 위치 좌표를 보여주며, 도로·토지 이용과 실제 장소 사용 가능 여부는 따로 확인해야 합니다.</p>
       <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer" className="underline">육지 윤곽: Natural Earth 5.1.2 · Public domain</a>
     </div>
   </div>;

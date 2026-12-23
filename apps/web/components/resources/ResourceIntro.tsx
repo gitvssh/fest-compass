@@ -73,9 +73,9 @@ export function IntroText({ text, truncated, name }: { text: string; truncated: 
 export function IntroSource({ data, name }: { data: ResourceDetailResponse; name: string }) {
   const modified = data.detail?.modifiedAt && /^\d{8}/.test(data.detail.modifiedAt) ? `${data.detail.modifiedAt.slice(0, 4)}-${data.detail.modifiedAt.slice(4, 6)}-${data.detail.modifiedAt.slice(6, 8)}` : null;
   return <InfoDialog label="소개 출처" title={`${name} 소개 출처`} buttonLabel={`${name} 소개 출처 보기`} buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
-    <p>한국관광공사 국문 관광정보의 공통 소개예요.</p>
+    <p>한국관광공사 국문 관광정보에 등록된 소개글이에요.</p>
     {data.source && <p><a className="font-bold text-blue underline" href={data.source.url} target="_blank" rel="noreferrer">{data.source.title} ↗</a></p>}
-    <p>소개 수집 {timeLabel(data.source?.collectedAt ?? null)}{modified ? ` · 소개 원천 수정일 ${modified}` : ""}{data.source?.checkedAt ? ` · 확인 ${dateOnly(data.source.checkedAt)}` : ""}</p>
+    <p>소개 수집 {timeLabel(data.source?.collectedAt ?? null)}{modified ? ` · 원본 정보 수정일 ${modified}` : ""}{data.source?.checkedAt ? ` · 확인 ${dateOnly(data.source.checkedAt)}` : ""}</p>
     <p className="text-xs text-muted">{timeLabel(data.retrievedAt)} 조회</p>
   </InfoDialog>;
 }
@@ -101,7 +101,7 @@ export function ResourceIntroContent({ item, result }: { item: ResourceItem; res
   return <section aria-label={`${item.title} 소개`} className="space-y-2 border-t border-ink/10 pt-2">
     <h4 className="font-extrabold">소개</h4>
     {view.stale && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-2 text-sm text-amber-950">
-      새 소개를 불러오지 못했어요. {timeLabel(view.data.source?.collectedAt ?? view.data.retrievedAt)}에 수집한 소개예요.
+      최신 소개를 불러오지 못해 {timeLabel(view.data.source?.collectedAt ?? view.data.retrievedAt)}에 수집한 내용을 보여드려요.
       <RetryIntro name={item.title} onRetry={result.retry} />
     </p>}
     <IntroText text={view.data.detail.overview} truncated={view.data.detail.truncated} name={item.title} />
@@ -117,7 +117,7 @@ export function IntroCell({ region, item }: { region: RegionRef; item: ResourceI
     <RetryIntro name={item.title} onRetry={result.retry} compact /></span>;
   if (view.kind === "absent") return <span>—</span>;
   return <div className="space-y-1">
-    {view.stale && <p role="alert" className="flex flex-wrap items-center gap-2 text-xs text-amber-950">새 소개를 불러오지 못해 {timeLabel(view.data.source?.collectedAt ?? view.data.retrievedAt)} 수집본이에요.
+    {view.stale && <p role="alert" className="flex flex-wrap items-center gap-2 text-xs text-amber-950">최신 소개를 불러오지 못해 {timeLabel(view.data.source?.collectedAt ?? view.data.retrievedAt)}에 수집한 내용을 보여드려요.
       <RetryIntro name={item.title} onRetry={result.retry} compact /></p>}
     <IntroText text={view.data.detail.overview} truncated={view.data.detail.truncated} name={item.title} />
     <IntroSource data={view.data} name={item.title} />

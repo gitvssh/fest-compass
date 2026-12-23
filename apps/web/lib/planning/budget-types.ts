@@ -1,6 +1,6 @@
 import type { Period } from "./types";
 
-export const VAT = { included: "VAT 포함", excluded: "VAT 별도", exempt: "면세", unknown: "세금 미확인" } as const;
+export const VAT = { included: "부가세 포함", excluded: "부가세 별도", exempt: "면세", unknown: "부가세 미확인" } as const;
 export const AMOUNT_STAGES = { estimate: "담당자 산출", request: "요구", allocation: "편성", tender: "입찰 기초", contract: "계약", payment: "지급", settlement: "정산 검토" } as const;
 export const FUND_STATUS = { confirmed: "확정 기록", planned: "예정", unknown: "미확인" } as const;
 export type Vat = keyof typeof VAT;

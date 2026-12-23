@@ -55,7 +55,7 @@ export function SummaryPanel() {
     {!shown.current ? <p role="status" className="text-sm text-muted">모아 보기를 준비하고 있어요…</p> : <>
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <SheetSection icon={ChartLine} title="방문 흐름">
-        {noRecord ? <SheetEmpty text="지난 개최 기록이 연결되지 않은 축제예요." href={viewHref(festival.id, "visits")} label="방문 흐름 돌아보기" icon={ChartLine} />
+        {noRecord ? <SheetEmpty text="이 축제는 지난 회차의 방문 자료를 확인할 수 없어요." href={viewHref(festival.id, "visits")} label="방문 흐름 돌아보기" icon={ChartLine} />
           : !hasRecord ? <FestivalPending />
           : <>
             <LoadState loading={history.loading} failure={history.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="방문 자료를" onRetry={history.retry} />
@@ -83,7 +83,7 @@ export function SummaryPanel() {
     </SheetSection>
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <SheetSection icon={NotebookPen} tone="amber" title="판단 메모">
-        <MemoField label="판단 메모" placeholder="유지할 점·바꿀 문제와 그 이유" value={memory.memo} onChange={value => { memory.memo = value; }} />
+        <MemoField label="판단 메모" placeholder="유지할 점·개선할 점과 그렇게 판단한 이유" value={memory.memo} onChange={value => { memory.memo = value; }} />
       </SheetSection>
       <SheetSection icon={ListChecks} tone="teal" title="다음에 확인할 일">
         <CheckList checks={EXISTING_GUIDE.checks} />

@@ -15,9 +15,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold">KTO 실호출 로그</h1>
+      <h1 className="text-3xl font-extrabold">한국관광공사 API 실제 호출 기록</h1>
       <p className="mt-2 mb-6 text-sm text-muted">
-        서비스키는 마스킹됩니다. 정상·빈결과·오류를 구분해 공모전 증빙으로 남깁니다.
+        인증용 서비스키는 가림 처리(마스킹)됩니다. 정상·빈 결과·오류를 구분해 공모전 증빙 기록으로 남깁니다.
       </p>
       <nav className="mb-4 flex flex-wrap gap-2" aria-label="호출 결과 필터">
         {kinds.map((value) => (
@@ -57,7 +57,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
               </tr>
             ))}
             {!logs.length ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">이 결과의 호출 로그가 없습니다.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">선택한 조건에 해당하는 호출 기록이 없습니다. 상단 필터에서 ‘전체’나 다른 항목을 선택해 확인해 보세요.</td></tr>
             ) : null}
           </tbody>
         </table>

@@ -49,15 +49,15 @@ export default async function ScenariosPage({ params }: { params: Promise<{ id: 
 
       {!safetyOn ? (
         <div className="mb-5 rounded-2xl bg-coral-soft px-4 py-3 text-sm">
-          수용량 기준이 없어 여유 경고를 계산하지 않습니다. 자원 대안 비교와 결정 기록은 계속할 수 있습니다.
+          승인 수용량이나 그 근거가 확인되지 않아 점유율과 혼잡 경고를 계산하지 않습니다. 운영안별 대응 자원 비교와 결정 기록은 그대로 진행할 수 있습니다.
         </div>
       ) : null}
 
       <section className="overflow-hidden rounded-3xl bg-white shadow-card" aria-labelledby="matrix-title">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
           <div>
-            <h1 id="matrix-title" className="text-xl font-extrabold">운영자원 × 유입 가정 매트릭스</h1>
-            <p className="mt-1 text-xs text-muted">점유율은 자원 대수가 아니라 유입·체류·운영시간·승인수용량으로 계산합니다.</p>
+            <h1 id="matrix-title" className="text-xl font-extrabold">유입 규모별 운영안 비교표</h1>
+            <p className="mt-1 text-xs text-muted">점유율은 투입 자원 수량과 관계없이 유입 인원·평균 체류시간·운영시간·승인 수용량으로 계산합니다.</p>
           </div>
           <KindBadge kind="calculated" />
         </div>
@@ -187,12 +187,12 @@ function warningShort(level: ReturnType<typeof occupancyWarning>) {
   if (level === "over") return "초과";
   if (level === "watch") return "주의";
   if (level === "ok") return "여유";
-  return "계산 꺼짐";
+  return "수용량 미확인";
 }
 
 function warningLabel(level: ReturnType<typeof occupancyWarning>) {
-  if (level === "off") return "수용량 기준이 없어 여유 경고를 계산하지 않습니다.";
-  if (level === "over") return "가정 기준으로 승인 수용량을 넘습니다. 자동 안전판단이 아니라 비교 신호입니다.";
-  if (level === "watch") return "가정 기준 점유율이 높습니다. 확대 운영 대안을 검토하세요.";
-  return "가정 기준 여유 있음.";
+  if (level === "off") return "승인 수용량이나 그 근거가 확인되지 않아 점유율과 혼잡 경고를 계산하지 않습니다.";
+  if (level === "over") return "가정한 유입 기준으로 승인 수용량을 초과합니다. 안전 여부를 자동 판정하는 것이 아니라 운영안 비교를 돕는 경고입니다.";
+  if (level === "watch") return "가정한 유입 기준으로 점유율이 높습니다. 대응 자원을 늘린 확대 운영안을 검토해 보세요.";
+  return "가정한 유입 기준으로 승인 수용량에 여유가 있습니다.";
 }

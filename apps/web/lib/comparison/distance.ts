@@ -20,4 +20,4 @@ export function distanceRows(items: Edition[], condition: SearchContext["distanc
     .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || a.edition.id.localeCompare(b.edition.id));
 }
 
-export const distanceLabel = (km: number | null) => km === null ? "거리 미확인 · 반경 포함 여부 미확인" : `직선거리 약 ${km.toFixed(1)}km`;
+export const distanceLabel = (km: number | null) => km === null ? "거리·반경 포함 여부 미확인" : `직선거리 약 ${km.toFixed(1)}km`;

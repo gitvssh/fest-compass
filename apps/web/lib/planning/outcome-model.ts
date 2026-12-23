@@ -25,17 +25,17 @@ export function compareMetric(m: ResultMetric) {
   try {
     const planned = resultNumber(m.planned), actual = resultNumber(m.actual.value);
     const same = m.planDefinition.trim() && m.planDefinition.trim() === m.actualDefinition.trim() && m.planUnit.trim() && m.planUnit.trim() === m.actualUnit.trim();
-    const reason = !same ? "지표 정의·단위 미입력 또는 불일치" : !m.planReference.trim() ? "계획값의 근거 미입력" : !m.period.start || !m.period.end ? "비교 대상 기간 미입력" : planned === null || actual === null ? "계획 또는 실측 미확인" : m.actual.origin === "unknown" || !m.actual.reference.trim() ? "실측 출처 미확인" : "";
+    const reason = !same ? "계획과 실제의 집계 기준·단위가 비어 있거나 다름" : !m.planReference.trim() ? "계획값의 근거 미입력" : !m.period.start || !m.period.end ? "비교 기간 미입력" : planned === null || actual === null ? "계획값 또는 실제 결과 미입력" : m.actual.origin === "unknown" || !m.actual.reference.trim() ? "실제 결과의 출처 미확인" : "";
     if (reason) return { planned, actual, difference: null, percent: null, reason };
-    return { planned, actual, difference: actual! - planned!, percent: planned === 0 ? null : (actual! - planned!) / planned! * 100, reason: planned === 0 ? "계획 0 · 비율 미산정" : "" };
+    return { planned, actual, difference: actual! - planned!, percent: planned === 0 ? null : (actual! - planned!) / planned! * 100, reason: planned === 0 ? "계획값이 0이어서 증감률 미산정" : "" };
   } catch (e) { return { planned: null, actual: null, difference: null, percent: null, reason: (e as Error).message }; }
 }
 export function compareFund(f: FundResult, r: Revision) {
   const o = r.draft.options.find(o => o.decision === "selected")!, b = o.budget, source = b?.funds.find(v => v.id === f.fundId);
   try {
     const planned = source ? won(source.amount) : null, actual = resultNumber(f.actual.value);
-    const reason = !b || !source?.included || fundingIssue(b) ? "계획 재원의 중복·포함 여부 미확인" : b.basis !== budgetBasis(r.draft, o) || !scopeKnown(b.scope) || !f.scopeMatches || !f.scope.trim() ? "계획과 실제 사용의 사업 범위 미확인" : b.fundingVat === "unknown" || b.fundingVat !== f.vat ? "세금 기준 미확인 또는 불일치" : f.stage === "unknown" ? "실제 사용액 단계 미확인" : planned === null || actual === null ? "계획 또는 실제 사용액 미확인" : f.actual.origin === "unknown" || !f.actual.reference.trim() ? "실제 사용액 출처 미확인" : "";
-    return { name: source?.name || "재원 이름 미정", planned, actual, difference: reason ? null : actual! - planned!, percent: !reason && planned !== 0 ? (actual! - planned!) / planned! * 100 : null, reason: reason || (planned === 0 ? "계획 0 · 비율 미산정" : "") };
+    const reason = !b || !source?.included || fundingIssue(b) ? "계획 재원의 중복·포함 여부 미확인" : b.basis !== budgetBasis(r.draft, o) || !scopeKnown(b.scope) || !f.scopeMatches || !f.scope.trim() ? "계획과 실제 집행의 사업 범위 일치 여부 미확인" : b.fundingVat === "unknown" || b.fundingVat !== f.vat ? "부가세 기준이 미확인이거나 서로 다름" : f.stage === "unknown" ? "실제 사용액 단계 미확인" : planned === null || actual === null ? "계획액 또는 실제 사용액 미입력" : f.actual.origin === "unknown" || !f.actual.reference.trim() ? "실제 사용액 출처 미확인" : "";
+    return { name: source?.name || "재원 이름 미정", planned, actual, difference: reason ? null : actual! - planned!, percent: !reason && planned !== 0 ? (actual! - planned!) / planned! * 100 : null, reason: reason || (planned === 0 ? "계획값이 0이어서 증감률 미산정" : "") };
   } catch (e) { return { name: source?.name || "재원", planned: null, actual: null, difference: null, percent: null, reason: (e as Error).message }; }
 }
 export function fundTotal(d: OutcomeDraft, r: Revision) {

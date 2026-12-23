@@ -48,7 +48,7 @@ try {
     await visible(crowdCard(page).getByRole("alert").filter({ hasText: "지금은 붐빔 예측을 불러올 수 없어요." }));
     await visible(crowdCard(page).getByRole("button", { name: "붐빔 예측 다시 불러오기", exact: true }));
     await visible(page.getByRole("heading", { name: "논산시 관광자원", level: 2 }));
-    await visible(relatedCard(page).getByRole("alert").filter({ hasText: "지금은 함께 찾는 곳을 불러올 수 없어요." }));
+    await visible(relatedCard(page).getByRole("alert").filter({ hasText: "지금은 자료를 불러올 수 없어요." }));
     await visible(relatedCard(page).getByRole("button", { name: "함께 찾는 곳 다시 불러오기", exact: true }));
     for (const card of [crowdCard(page), relatedCard(page)]) assert.equal(await card.getByRole("button", { name: "다시 불러오기", exact: true }).count(), 0, "each card names its own retry");
     passed.push("unavailable-without-key-crowd-and-related");
@@ -73,8 +73,8 @@ try {
     await visible(table.getByRole("cell", { name: "값 없음" }).first());
     assert.equal(await table.locator("tbody tr").count(), spots.length);
     await card.getByRole("button", { name: "기준" }).click();
-    const dialog = page.getByRole("dialog", { name: "관광지 붐빔 예측의 기준" }); await visible(dialog);
-    await visible(dialog.getByText(/관광지끼리 방문자 수를 견주는 값이 아니에요/)); await visible(dialog.getByText(/축제 방문객 수 예측도 아니에요/));
+    const dialog = page.getByRole("dialog", { name: "관광지 붐빔 예측 기준" }); await visible(dialog);
+    await visible(dialog.getByText(/다른 관광지와 실제 방문자 수를 비교하는 값은 아니에요/)); await visible(dialog.getByText(/축제 방문객 수를 예측한 값도 아니에요/));
     assert.equal(await dialog.getByRole("link", { name: "한국관광공사 관광지 집중률 방문자 추이 예측 ↗" }).getAttribute("href"), "https://www.data.go.kr/data/15128555/openapi.do");
     await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
     passed.push("crowd-summary-order-show-all-table-criteria");
@@ -107,7 +107,7 @@ try {
     const { context, page, asked } = await open(url => (url.pathname === "/api/signals/related" ? related(url.searchParams.get("month") ?? "2026-08", url.searchParams.get("month")) : null));
     await page.goto(`${base}/new/44230/resources`);
     const card = relatedCard(page);
-    await visible(card.getByText("논산시 중심 관광지를 찾은 뒤 내비게이션으로 이어서 찾은 곳 · 한국관광공사(티맵 자료) · 2026년 8월", { exact: true }));
+    await visible(card.getByText("논산시 중심 관광지에 이어 내비게이션으로 많이 찾은 곳 · 한국관광공사(티맵 자료) · 2026년 8월", { exact: true }));
     const list = () => card.getByRole("list").first();
     assert.equal(await list().getByRole("listitem").count(), 10);
     assert.match(await list().getByRole("listitem").first().innerText(), /^1위\s+가 연관 1\s+관광지\s+기타관광$/);
@@ -122,8 +122,8 @@ try {
     await visible(card.getByText(/· 2026년 5월$/));
     assert.ok(asked.some(a => a.includes("month=2026-05")), "the chosen month is requested");
     await card.getByRole("button", { name: "기준" }).click();
-    const dialog = page.getByRole("dialog", { name: "함께 찾는 곳의 기준" }); await visible(dialog);
-    await visible(dialog.getByText(/100m·1분 이상 실제로 이동한 경우만 세요/)); await page.keyboard.press("Escape");
+    const dialog = page.getByRole("dialog", { name: "함께 찾는 곳 집계 기준" }); await visible(dialog);
+    await visible(dialog.getByText(/100m·1분 이상 실제로 이동한 경우만 집계해요/)); await page.keyboard.press("Escape");
     passed.push("related-month-center-type-show-all-criteria");
     await page.goto(`${base}/existing/archive:nonsan-strawberry/resources`);
     await visible(relatedCard(page).getByText(/· 2026년 8월$/));

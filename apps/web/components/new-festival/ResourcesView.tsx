@@ -125,8 +125,8 @@ export function ResourcesView() {
     {states.length > 0 && <ViewToggle display={display} onChange={setDisplay} />}
     {(states.length > 0 || shownDetail) && <ListMapGrid display={display} showResults={states.length > 0}
         list={numbered.length > 0 ? <ResourceList rows={numbered} listRef={list} detailId={shownDetail?.id ?? null} comparedIds={new Set(compared.map(c => c.id))} anchored={!!anchor} onOpen={open} onCompare={toggleCompare} />
-          : items.length > 0 ? <AreaNote action={<button type="button" className="region-button min-h-11" onClick={() => setRadiusKm(null)}>반경 해제</button>}>기준점 반경 안에 있는 자원이 없어요.</AreaNote>
-          : allDone ? <AreaNote action={<Link className="region-button min-h-11" href={chooseHref}>다른 지역 고르기</Link>}>선택한 유형에 조회된 자원이 없어요.</AreaNote> : null}
+          : items.length > 0 ? <AreaNote action={<button type="button" className="region-button min-h-11" onClick={() => setRadiusKm(null)}>반경 해제</button>}>설정한 반경 안에 있는 관광자원이 없어요. 반경을 넓히거나 해제해 보세요.</AreaNote>
+          : allDone ? <AreaNote action={<Link className="region-button min-h-11" href={chooseHref}>다른 지역 고르기</Link>}>선택한 유형으로 등록된 관광자원이 없어요. 다른 유형도 함께 선택하거나 지역을 바꿔 보세요.</AreaNote> : null}
         map={<>
           {mapFailed ? <AreaNote alert action={<button type="button" className="region-button min-h-11" onClick={() => { setMapFailed(false); setMapKey(k => k + 1); }}>지도 다시 열기</button>}>지도를 불러오지 못했어요. 목록은 계속 볼 수 있어요.</AreaNote>
             : mapRows.length ? <ResourceMap key={mapKey} rows={mapRows} selectedId={shownDetail?.id ?? null} anchor={anchor?.point ?? null} radiusKm={anchor ? radiusKm : null}

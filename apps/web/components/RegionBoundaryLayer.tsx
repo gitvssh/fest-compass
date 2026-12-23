@@ -49,8 +49,8 @@ export function RegionBoundaryLayer(props: { engine: { L: typeof Leaflet; map: L
   const unavailable = props.district && boundaryRegion(props.province, props.district)?.status !== "available";
   return <div className="space-y-1 border-b border-ink/10 bg-white px-3 py-2 text-xs leading-5" data-boundary-scope={key}>
     <button className="region-button" aria-pressed={visible} onClick={() => { latest.current.onBoundary(null); setState({ key, status: "loading" }); setVisible(v => !v); }}>2025년 참고 경계 {visible ? "숨기기" : "보기"}</button>
-    <p>경계 기준: {BOUNDARIES.boundaryDate} · SGIS. 현재 행정구역과 다를 수 있으며 자료 포함 판정·통계 배분에는 사용하지 않습니다.</p>
-    {visible && <p role="status">{unavailable || status === "unavailable" ? "이 조회 지역에 맞는 경계는 확인 중입니다. 지역 목록과 관광자료 조회를 이용하세요." : status === "error" ? "경계 자료를 불러오지 못했습니다. 지역 목록과 관광자료 조회는 계속 사용할 수 있습니다." : status === "loading" ? "참고 경계를 불러오고 있습니다." : "푸른 영역: 공식 코드로 연결한 2025년 참고 경계. 영역을 선택하면 해당 지역을 조회합니다."}</p>}
+    <p>경계 기준: {BOUNDARIES.boundaryDate} · SGIS. 현재 행정구역과 다를 수 있으며, 위치 참고용일 뿐 어느 지역 자료인지 판정하거나 통계를 나눌 때는 사용하지 않습니다.</p>
+    {visible && <p role="status">{unavailable || status === "unavailable" ? "이 지역의 참고 경계는 아직 표시할 수 없습니다. 지역 목록에서 지역을 선택해 관광자료를 조회해 주세요." : status === "error" ? "경계 자료를 불러오지 못했습니다. 지역 목록과 관광자료 조회는 계속 사용할 수 있습니다." : status === "loading" ? "참고 경계를 불러오고 있습니다." : "푸른 영역은 공식 행정구역 코드로 연결한 2025년 참고 경계입니다. 영역을 누르면 해당 지역을 조회합니다."}</p>}
     <a href={BOUNDARIES.source} target="_blank" rel="noreferrer" className="underline">SGIS 경계 원본 · 코드 연계 기준 {BOUNDARIES.crosswalkDate}</a>
   </div>;
 }

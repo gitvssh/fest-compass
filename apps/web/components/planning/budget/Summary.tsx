@@ -15,10 +15,10 @@ export function BudgetSummary({ budget: b, draft: d, option: o }: { budget: Budg
       <p>세금 기준별 확인 소계: {Object.entries(s.groups).map(([vat, amount]) => `${VAT[vat as keyof typeof VAT]} ${money(amount!)}`).join(" / ") || "합산 보류 또는 산정 항목 없음"}</p>
       <p>{s.total === null ? "전체 총액 미확정" : "표시된 항목별 원 반올림 합계"} · {s.stale ? "이전 기획 조건의 입력 · 재확인 필요" : "입력한 견적·가정에 따른 계산"}</p>
       <p>{s.total === null ? "최소 초과액" : "한도 초과액"}: {s.excess === null ? "비교 보류" : money(s.excess)} · {s.total === null ? "최소 부족액(미산정 포함)" : "확정 재원 대비 부족액"}: {s.shortage === null ? "비교 보류" : money(s.shortage)}</p>
-      <p>확정 상태 미확인 재원: {money(s.unknownFunding)} · 예정·미확인 금액은 확보액에 넣지 않습니다.</p>
-      <p className="text-xs text-muted">한도·재원 대조는 같은 범위와 세금 기준에서만 합니다. 계획 재원과 지출을 더하지 않습니다. 기록·계산 결과이며 예산 확정·계약·지급을 실행하지 않습니다.</p>
+      <p>확정 여부가 확인되지 않은 재원: {money(s.unknownFunding)} · 예정·미확인 금액은 확정 재원에 포함하지 않습니다.</p>
+      <p className="text-xs text-muted">한도·재원 비교는 범위와 세금 기준이 같을 때만 계산합니다. 계획 재원과 지출은 서로 합산하지 않습니다. 입력값을 바탕으로 기록·계산한 결과일 뿐, 실제 예산 확정·계약·지급을 처리하지는 않습니다.</p>
       {s.reasons.length > 0 && <ul className="list-disc pl-5 text-coral">{s.reasons.map(r => <li key={r}>{r}</li>)}</ul>}
     </div>
-    <div className="grid gap-4 lg:grid-cols-2"><Composition title="계획 재원 구성" values={funds} allowed={s.fundingPie} reason="전체 분모·중복·금액·현재 기획 조건을 확인해야 합니다. 총액 0이면 비율을 표시하지 않습니다." /><Composition title="지출 산출 구성" values={expenses} allowed={s.expensePie} reason="미산정·세금·범위·중복을 확인해야 합니다. 총액 0이면 비율을 표시하지 않습니다." /></div>
+    <div className="grid gap-4 lg:grid-cols-2"><Composition title="계획 재원 구성" values={funds} allowed={s.fundingPie} reason="빠지거나 중복된 재원이 없고 현재 기획 조건의 금액이 모두 확인되어야 비율을 표시합니다. 합계가 0원이면 비율을 표시하지 않습니다." /><Composition title="지출 산출 구성" values={expenses} allowed={s.expensePie} reason="미산정 항목이 없고 세금 기준·적용 범위·중복 여부가 모두 확인되어야 비율을 표시합니다. 합계가 0원이면 비율을 표시하지 않습니다." /></div>
   </div>;
 }

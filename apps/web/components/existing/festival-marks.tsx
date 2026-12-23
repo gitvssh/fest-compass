@@ -23,7 +23,7 @@ export function MarkBadges({ marks, className = "" }: { marks: FestivalMarks | n
 /** Where each mark comes from: the words of the registration's own introduction, and when they were read. */
 export function MarkEvidence({ marks }: { marks: FestivalMarks | null | undefined }) {
   if (!marks?.items.length) return null;
-  return <InfoDialog label="소개 글 근거" title="등록 소개 글에서 찾은 표시" buttonClassName="region-button no-print min-h-8 px-2 py-1 text-xs" buttonIcon={<Quote size={13} />}>
+  return <InfoDialog label="소개 글 원문 보기" title="행사 소개 글에서 확인한 내용" buttonClassName="region-button no-print min-h-8 px-2 py-1 text-xs" buttonIcon={<Quote size={13} />}>
     <ul className="space-y-2">
       {marks.items.map(m => { const Icon = MARK_ICONS[m.kind];
         return <li key={m.kind} className="flex items-start gap-2">
@@ -31,7 +31,7 @@ export function MarkEvidence({ marks }: { marks: FestivalMarks | null | undefine
           <span className="min-w-0"><span className="block font-bold">{m.label}</span><span className="block break-words text-muted">“{m.evidence}”</span></span>
         </li>; })}
     </ul>
-    <p className="text-muted">한국관광공사 등록 정보의 행사 소개 글에 이 낱말이 있어요. 실제 운영 여부는 주최 측 안내를 확인해 주세요.</p>
+    <p className="text-muted">한국관광공사에 등록된 행사 소개 글에서 관련 표현을 찾아 표시했어요. 실제 운영 여부는 주최 측 안내를 확인해 주세요.</p>
     <p className="text-muted">{timeLabel(marks.checkedAt)} 확인 · <a className="font-bold text-blue underline" href={SOURCE} target="_blank" rel="noreferrer">공공데이터포털 관광정보 서비스 ↗</a></p>
   </InfoDialog>;
 }

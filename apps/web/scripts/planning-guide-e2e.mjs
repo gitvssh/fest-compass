@@ -135,8 +135,8 @@ async function home() {
   const { context, page } = await open();
   await page.goto(`${base}/`);
   const cards = page.locator("section[aria-labelledby='purpose-heading'] > ul > li");
-  await includes(cards.nth(0), "얻는 것 · 방문 흐름·연계 후보·후보 기간을 한 장으로");
-  await includes(cards.nth(1), "얻는 것 · 소재·장소·시기 후보를 한 장으로");
+  await includes(cards.nth(0), "결과물 · 방문 흐름·연계 후보·후보 기간을 한 장으로");
+  await includes(cards.nth(1), "결과물 · 소재·장소·시기 후보를 한 장으로");
   const band = page.getByRole("link", { name: /축제 준비 전체 과정 보기/ });
   await visible(band);
   await band.click();
@@ -168,7 +168,7 @@ async function existingJourney() {
   const { context, page } = await open();
   await page.goto(`${base}/existing/search`); // captures the real archive region for fixtures
   await page.goto(`${base}${path(NONSAN_ID, "visits")}`);
-  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 추이" }));
+  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 흐름" }));
 
   // G2: task tabs, plain links, no numbers or visited marks.
   const names = await tabs(page).getByRole("link").evaluateAll(links => links.map(a => [a.textContent.replace(/\s+/g, " ").trim(), a.getAttribute("aria-current")]));
@@ -194,11 +194,11 @@ async function existingJourney() {
   check("G2-G3-tabs-guide-band-before-after-means", { E2025, E2024 });
 
   // Source dialog: shared header, Escape and backdrop close, focus back to the opener.
-  const opener = page.getByRole("button", { name: "출처·산식 보기" });
+  const opener = page.getByRole("button", { name: "출처·계산 방법 보기" });
   await opener.click();
   const dialog = page.getByRole("dialog", { name: "방문 자료 출처와 계산" });
   await visible(dialog);
-  await includes(dialog, "개최 전·종료 후 일평균");
+  await includes(dialog, "개최 전·종료 후 하루 평균");
   // The close event (and the focus return it carries) is queued right after the dialog hides.
   const focusBack = () => opener.evaluate(el => new Promise((resolve, reject) => {
     const until = Date.now() + 2000;
@@ -236,9 +236,9 @@ async function existingJourney() {
   await includes(page.getByRole("region", { name: "연계 관광 찾기 안내" }), "영업·예약 가능 여부 · 실제 이동 시간");
   // The festival site (reviewed registration) is marked on the map and becomes the distance anchor on request.
   await visible(page.locator(".rmap-venue"));
-  await page.getByRole("button", { name: "축제장을 기준점으로", exact: true }).click();
+  await page.getByRole("button", { name: "축제장을 기준점으로 정하기", exact: true }).click();
   await visible(page.locator("p", { hasText: "기준점" }).filter({ hasText: "축제장 · 검증용 축제장 주소 (가상)" }));
-  assert.equal(await page.getByRole("button", { name: "축제장을 기준점으로", exact: true }).count(), 0, "the site is the anchor now");
+  assert.equal(await page.getByRole("button", { name: "축제장을 기준점으로 정하기", exact: true }).count(), 0, "the site is the anchor now");
   await visible(page.getByText(/기준점에서 직선거리 약/).first());
   check("festival-site-badge-and-anchor");
   await page.getByRole("list", { name: "관광자원 목록" }).getByRole("button", { name: /검증용 관광지 가 \(가상\)/ }).click();
@@ -340,7 +340,7 @@ async function newJourney() {
   await includes(sheet, "함께 보기에 넣은 장소가 없어요.");
   const visitsPart = sheet.getByRole("region", { name: "방문 흐름", exact: true });
   await page.waitForFunction(el => /가장 많은 달|월별 방문 자료가 없어요/.test(el.innerText), await visitsPart.elementHandle());
-  if ((await visitsPart.innerText()).includes("가장 많은 달")) { await includes(visitsPart, "가장 적은 달"); await includes(visitsPart, "통신 기반 추정 · 지난 관측값"); }
+  if ((await visitsPart.innerText()).includes("가장 많은 달")) { await includes(visitsPart, "가장 적은 달"); await includes(visitsPart, "통신 기반 추정 · 과거 방문 기록"); }
   await excludes(main(page), DECIDING, "new summary wording");
   await page.screenshot({ path: join(output, "new-summary-1440.png"), fullPage: true });
   check("G1-G5-new-journey-map-tabs-summary");

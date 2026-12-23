@@ -8,8 +8,8 @@ export async function makeEvidence(result: RegionResult, selection: Evidence["se
   const snapshot: RegionResult = JSON.parse(JSON.stringify(result));
   snapshot.resources.items = "resourceId" in selection ? snapshot.resources.items.filter(r => r.id === selection.resourceId) : [];
   snapshot.history.points = "dates" in selection ? snapshot.history.points.filter(p => selection.dates.includes(p.date)) : [];
-  if ("resourceId" in selection && snapshot.resources.items.length !== 1) throw new Error("먼저 자료를 선택하세요.");
-  if ("dates" in selection && !snapshot.history.points.some(p => p.value !== null)) throw new Error("보관할 관측값이 없습니다.");
+  if ("resourceId" in selection && snapshot.resources.items.length !== 1) throw new Error("근거로 담을 관광자료를 먼저 선택해 주세요.");
+  if ("dates" in selection && !snapshot.history.points.some(p => p.value !== null)) throw new Error("선택한 날짜에 담을 수 있는 방문 자료가 없습니다. 방문 수치가 있는 날짜를 선택해 주세요.");
   const title = "resourceId" in selection ? snapshot.resources.items[0].title : `${result.region.districtName} · 일별 외지인 방문`;
   const content = JSON.stringify({ result: snapshot, selection });
   const id = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content)))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -42,13 +42,13 @@ export function parseEvidence(raw: string): Evidence[] {
     }
     if (new Set(value.items.map((e: Evidence) => e.id)).size !== value.items.length) throw new Error();
     return value.items as Evidence[];
-  } catch { throw new Error("지원하지 않거나 손상된 근거 파일입니다. 기존 근거는 유지됩니다."); }
+  } catch { throw new Error("지원하지 않는 형식이거나 손상된 근거 파일입니다. 기존 근거는 그대로 유지되니 파일을 확인한 뒤 다시 선택해 주세요."); }
 }
 export function encodeEvidence(items: Evidence[]): string { const raw = JSON.stringify({ version: 1, items }, null, 2); parseEvidence(raw); return raw; }
 export function storeEvidence(incoming: Evidence[]): { items: Evidence[]; added: number } {
   // Read immediately before writing, so another tab's recent additions are preserved.
   const raw = localStorage.getItem(EVIDENCE_KEY), items = raw ? parseEvidence(raw) : [], ids = new Set(items.map(e => e.id));
   let added = 0; for (const item of incoming) if (!ids.has(item.id)) { ids.add(item.id); items.push(item); added++; }
-  if (items.length > 50) throw new Error("이 브라우저에는 근거 50개까지 보관할 수 있습니다.");
+  if (items.length > 50) throw new Error("근거는 이 브라우저에 50개까지 보관할 수 있습니다.");
   localStorage.setItem(EVIDENCE_KEY, encodeEvidence(items)); return { items, added };
 }

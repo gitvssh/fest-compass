@@ -48,14 +48,14 @@ try {
   await page.locator(".leaflet-popup-close-button").click();
   const before = await transform(), calls = apiCalls;
   await map().focus(); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(350);
-  assert.notEqual(await transform(),before); assert.equal(apiCalls,calls); assert.equal(await page.getByText(/공간 필터 적용 중/).count(),0);
+  assert.notEqual(await transform(),before); assert.equal(apiCalls,calls); assert.equal(await page.getByText(/조회 영역 적용 중/).count(),0);
   passed.push("keyboard-pan-does-not-change-query");
   await map().scrollIntoViewIfNeeded(); const box = await map().boundingBox();
   const moved = await transform(); await page.mouse.move(box.x+box.width*.75,box.y+box.height*.8); await page.mouse.down(); await page.mouse.move(box.x+box.width*.55,box.y+box.height*.65,{steps:8}); await page.mouse.up(); await page.waitForTimeout(400);
   assert.notEqual(await transform(),moved); assert.equal(apiCalls,calls); passed.push("drag-pan-keeps-query-explicit");
-  await btn("이 영역의 자료 보기").click(); await wait(page.getByText(/공간 필터 적용 중/)); assert.equal(apiCalls,calls);
+  await btn("이 영역의 자료 보기").click(); await wait(page.getByText(/조회 영역 적용 중/)); assert.equal(apiCalls,calls);
   assert.ok(await map().locator("path[stroke-dasharray]").count()); passed.push("applied-area-shown-without-extra-api-call");
-  await btn("공간 필터 해제").click(); await btn("조회 자료에 맞추기").click();
+  await btn("조회 영역 해제").click(); await btn("자료가 모두 보이게 맞추기").click();
   await page.getByRole("region",{name:"조회 자료 목록"}).getByRole("button",{name:/^2\. 같은 위치 A/}).click();
   await page.getByLabel("기획에 참고할 이유").fill("개인 메모는 지도 제공자에 보내지 않음");
   await btn("확대").click(); await page.waitForTimeout(350); await btn("이 영역의 자료 보기").click();
@@ -64,7 +64,7 @@ try {
   const evidence = await page.evaluate(()=>JSON.parse(localStorage.getItem("fest-compass.region-evidence.v1")).items[0]);
   assert.equal(evidence.selection.mapBounds.length,4); assert.equal(evidence.selection.resourceId,"901"); assert.equal(evidence.note,"개인 메모는 지도 제공자에 보내지 않음");
   passed.push("applied-bounds-and-missing-coordinate-evidence-preserved");
-  await btn("공간 필터 해제").click(); await btn("조회 자료에 맞추기").click(); await map().scrollIntoViewIfNeeded();
+  await btn("조회 영역 해제").click(); await btn("자료가 모두 보이게 맞추기").click(); await map().scrollIntoViewIfNeeded();
   const sources = await tileSources(); await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5); await page.mouse.wheel(0,180); await page.waitForTimeout(200); assert.deepEqual(await tileSources(),sources); passed.push("wheel-scroll-does-not-zoom-map");
   await btn("간단 지도").click(); await wait(page.getByText(/육지 윤곽: Natural Earth/)); const count = requests.length;
   await btn("확대").click(); assert.equal(requests.length,count); assert.equal(await map().count(),0); passed.push("simple-map-unmounts-external-background");

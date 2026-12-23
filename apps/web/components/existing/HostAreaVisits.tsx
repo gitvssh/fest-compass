@@ -71,11 +71,11 @@ export function HostAreaVisits({ festivalId, data }: { festivalId: string; data:
           </table>
         </TableScroll>
       </Disclosure>
-      <InfoDialog label="방문 구성 출처 보기" title="방문 구성 출처와 계산">
-        <p>축제가 열린 읍·면·동을 개최기간에 찾은 방문을 통신 데이터로 추정한 값이에요. 축제장 입장객 수나 고유 방문객 수가 아니에요.
-          위 시군구 전체 방문 추이와 대상 지역이 달라 직접 비교하지 않아요.</p>
+      <InfoDialog label="방문 구성 출처·계산 보기" title="방문 구성 출처와 계산">
+        <p>개최기간에 축제가 열린 읍·면·동의 방문 규모를 통신 데이터로 추정한 값이에요. 실제 축제장 입장객 수나 중복을 제외한 고유 방문객 수가 아니에요.
+          위의 시군구 전체 방문 흐름과는 집계 지역 범위가 달라 수치를 직접 비교할 수 없어요.</p>
         <p>하루 평균 = 개최기간 합계 ÷ 개최 일수. 외지인 비율 = 외지인 ÷ 합계.</p>
-        {data.editions.length >= 2 && <p>두 해 비교는 화면에 보이는 소수 첫째 자리 값끼리의 차이예요. %p는 두 해 외지인 비율의 차이예요.</p>}
+        {data.editions.length >= 2 && <p>두 해 비교는 화면에 보이는 소수 첫째 자리 값끼리의 차이예요. %p(퍼센트포인트)는 두 해의 외지인 비율(%)을 뺀 차이예요.</p>}
         <p>자료: <a className="font-bold text-blue underline" href={data.source.url} target="_blank" rel="noreferrer">{data.source.title} ↗</a> · 내려받은 날 {data.source.downloadedOn}</p>
       </InfoDialog>
       <Link className="region-button" href={data.allYearsHref}>모든 개최연도 보기</Link>
@@ -97,6 +97,6 @@ function HostChange({ editions }: { editions: HostVisits["editions"] }) {
       <dt className="text-muted">외지인 비율</dt>
       <dd>{before.year}년 {percent(before.outsideShare)} → {after.year}년 {percent(after.outsideShare)} · <strong>{sign(share)}{Math.abs(share).toFixed(1)}%p</strong></dd>
     </dl>
-    <p className="text-xs text-muted">외국인을 포함한 방문 추정이에요.</p>
+    <p className="text-xs text-muted">전체 방문 합계와 하루 평균에는 외국인 방문도 포함된 추정치예요.</p>
   </section>;
 }

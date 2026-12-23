@@ -20,10 +20,10 @@ export default async function NewFestivalPage({
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="rounded-3xl bg-white p-6 shadow-card">
-        <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-blue">KTO 사전채움</p>
+        <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-blue">한국관광공사 정보 불러오기</p>
         <h1 className="text-3xl font-extrabold">축제 정보를 불러오거나 직접 입력합니다.</h1>
         <p className="mt-3 text-sm text-muted">
-          국문 관광정보 검색은 일정·장소·주제를 채웁니다. 입장객·예산·만족도는 API에 없습니다.
+          한국관광공사 국문 관광정보에서 축제를 검색하면 일정·장소·주제가 자동으로 채워집니다. 입장객 수·예산·만족도 정보는 한국관광공사에서 제공하지 않습니다.
         </p>
 
         <form action="/festivals/new" className="mt-6 flex gap-2">
@@ -39,7 +39,7 @@ export default async function NewFestivalPage({
         </form>
 
         {!keyed ? (
-          <p className="mt-4 text-sm text-muted">TOUR_API_KEY가 없어 검색을 건너뜁니다. 오른쪽에서 직접 입력하세요.</p>
+          <p className="mt-4 text-sm text-muted">한국관광공사 관광정보 연동이 설정되지 않아 검색을 사용할 수 없습니다. 입력란에 축제 정보를 직접 입력해 진행해 주세요.</p>
         ) : null}
 
         {hits ? (

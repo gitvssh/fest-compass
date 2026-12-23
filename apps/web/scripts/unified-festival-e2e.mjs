@@ -227,7 +227,7 @@ async function mergedSearch({ page }) {
   assert.equal(first[0], path(LINKED.id, "visits"));
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), path(LINKED.id, "visits"), "first stop after the results heading is the first result");
-  await page.getByRole("button", { name: "축제 더 보기", exact: true }).click();
+  await page.getByRole("button", { name: "등록 축제 더 불러오기", exact: true }).click();
   await visible(link(page, PAGE2.id));
   await visible(page.getByText("축제 3건", { exact: true }));
   assert.deepEqual((await order()).slice(0, first.length), first, "earlier results keep their places");
@@ -270,7 +270,7 @@ async function pendingLookup({ page }) {
 async function currentVisits({ page }) {
   // Any registered festival: district visits of its verified region, registration dates only as registration.
   await visible(page.getByRole("heading", { level: 1, name: ANDONG_FEST.name, exact: true }));
-  await includes(page.locator("section[aria-labelledby='visits-heading']"), "경상북도 안동시 전체 · 명/일 · 통신 기반 추정");
+  await includes(page.locator("section[aria-labelledby='visits-heading']"), "경상북도 안동시 전체 · 하루 단위(명/일) · 통신 데이터 기반 과거 추정치");
   await includes(page.getByRole("region", { name: "방문 흐름 돌아보기 안내" }), "축제장 입장객 수");
   await excludes(page.locator("main"), "지난 개최 기록이 없어요");
   const registered = page.getByRole("region", { name: "등록 일정", exact: true });
@@ -293,7 +293,7 @@ async function currentVisits({ page }) {
   const desc = await chart.evaluate(svg => svg.querySelector("desc")?.textContent ?? "");
   assert.ok(desc.includes(`가장 많은 날 9.30(${weekday("2025-09-30")}) ${raw(dailyValue("2025-09-30"))}명`), desc);
   assert.ok(!desc.includes("음영"), "observed district chart does not imply a confirmed festival period");
-  await visible(page.getByText("선이 끊긴 날: 값 없음", { exact: true }));
+  await visible(page.getByText("선이 끊긴 구간은 방문 자료가 없는 날이에요.", { exact: true }));
   const table = page.getByRole("region", { name: "2025년 9월 일별 수치 표", exact: true });
   await visible(table);
   const rows = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.children].map(c => c.textContent.trim())));
@@ -321,7 +321,7 @@ async function currentVisits({ page }) {
   await page.waitForFunction(() => new URL(location.href).searchParams.get("year") === "2025" && !new URL(location.href).searchParams.has("month"));
   // Explicit calendar link → timing view on that month.
   await page.getByRole("group", { name: "일별 값을 볼 달" }).getByRole("button", { name: "3월", exact: true }).click();
-  await page.getByRole("button", { name: "2025년 3월 일정 보기", exact: true }).click();
+  await page.getByRole("button", { name: "2025년 3월 공휴일·행사 달력 보기", exact: true }).click();
   await page.waitForURL(u => u.pathname === path(ANDONG_FEST.id, "timing") && u.searchParams.get("month") === "2025-03");
   passed.push("current-visits-dedicated-conditions-memory", "current-visits-calendar-link");
 }
@@ -368,7 +368,7 @@ async function linkedInline() {
     await page.goto(`${base}${path(LINKED.id, "visits")}`);
     await visible(page.getByRole("heading", { level: 1, name: "논산딸기축제", exact: true }));
     await includes(page.locator("main header"), `충청남도 논산시 · 현재 등록 정보 · 등록 일정 ${period(LINKED.start, LINKED.end)} · 지난 개최 2025년 · 2024년 · 2023년`);
-    await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 추이", exact: true }));
+    await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 흐름", exact: true }));
     await visible(page.getByRole("heading", { level: 3, name: "2025년 · 3.27–3.30 · 목–일 4일", exact: true }));
     assert.equal(new URL(page.url()).pathname, path(LINKED.id, "visits"), "no separate journey to the archive address");
     assert.ok(calls.some(c => c.endpoint === "history" && c.params.festival === LINKED.id), "history is requested with the registration's own id");

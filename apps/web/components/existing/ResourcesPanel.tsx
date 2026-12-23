@@ -182,8 +182,8 @@ export function ResourcesPanel() {
 
   return <section aria-labelledby="resources-heading" className={WORKSPACE_ROOT}>
     <div className="space-y-1">
-      <h2 id="resources-heading" ref={heading} tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold sm:text-2xl">{region ? `${region.districtName} 전체` : ""} 주변 관광자원</h2>
-      <p className="text-sm text-muted">현재 등록 관광지·문화시설·음식점·숙박</p>
+      <h2 id="resources-heading" ref={heading} tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold sm:text-2xl">{region ? `${region.districtName} 전체 관광자원` : "주변 관광자원"}</h2>
+      <p className="text-sm text-muted">현재 등록된 관광지·문화시설·음식점·숙박</p>
     </div>
     <div className="region-card flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-2 lg:px-4 lg:py-3">
       <KindPicker types={types} states={states} onToggle={toggleType} />
@@ -192,7 +192,7 @@ export function ResourcesPanel() {
       {region && target && <p role="status" className="text-sm text-muted lg:order-2 lg:basis-full">{targetWaitsForRetry ? "목록을 다시 불러오면 고른 장소를 열어 드려요." : "고른 장소를 목록에서 찾고 있어요…"}</p>}
       {region && targetMissing && <p role="status" className="rounded-xl bg-paper px-3 py-2 text-sm lg:order-2 lg:basis-full">고른 장소를 지금 등록된 관광정보 목록에서 찾지 못했어요. 아래 목록에서 살펴봐 주세요.</p>}
       {region && venue && anchor?.source !== "festival" && <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:order-2 lg:basis-full">
-        <button type="button" className="region-button min-h-11" onClick={setFestivalAnchor}><Flag aria-hidden="true" size={16} className="text-[#c2410c]" />축제장을 기준점으로</button>
+        <button type="button" className="region-button min-h-11" onClick={setFestivalAnchor}><Flag aria-hidden="true" size={16} className="text-[#c2410c]" />축제장을 기준점으로 정하기</button>
         <span className="min-w-0 break-words text-muted">{venue.label.replace(/^축제장 · /, "")} · 한국관광공사 현재 등록 위치</span>
       </div>}
       {anchor && <div className="min-w-0 lg:order-2 lg:basis-full"><AnchorControls anchor={anchor} radiusKm={radiusKm} sort={sort} onClear={() => { setAnchor(null); setRadiusKm(null); setSort("name"); }} onRadius={setRadiusKm} onSort={setSort} /></div>}
@@ -203,12 +203,12 @@ export function ResourcesPanel() {
     {!region && <FestivalPending />}
     {region && states.length > 0 && <ViewToggle display={display} onChange={setDisplay} />}
     {region && (states.length > 0 || selected) && <ListMapGrid display={display} showResults={states.length > 0}
-        list={visible.length === 0 ? (items.length > 0 ? <AreaNote action={<button type="button" className="region-button min-h-11" onClick={() => setRadiusKm(null)}>반경 해제</button>}>기준점 반경 안에 있는 자원이 없어요.</AreaNote>
-          : allDone ? <AreaNote>선택한 유형에 조회된 자원이 없어요.</AreaNote> : null)
+        list={visible.length === 0 ? (items.length > 0 ? <AreaNote action={<button type="button" className="region-button min-h-11" onClick={() => setRadiusKm(null)}>반경 제한 해제</button>}>설정한 반경 안에 있는 장소가 없어요. 반경을 넓히거나 제한을 해제해 보세요.</AreaNote>
+          : allDone ? <AreaNote>선택한 유형에 등록된 장소가 없어요. 위에서 다른 유형을 함께 선택해 보세요.</AreaNote> : null)
           : <ResourceRows rows={numbered} listRef={list} openId={selectedId} anchored={!!anchor} onOpen={item => choose(item.id)} />}
         map={mapFailed ? <AreaNote alert action={<button type="button" className="region-button min-h-11" onClick={() => { setMapFailed(false); setMapKey(k => k + 1); }}>지도 다시 열기</button>}>지도를 불러오지 못했어요. 목록은 계속 볼 수 있어요.</AreaNote>
           : mapRows.length ? <ResourceMap key={mapKey} rows={mapRows} selectedId={selectedId} anchor={anchor?.point ?? null} radiusKm={anchor ? radiusKm : null} venue={venue?.point ?? null} onSelect={choose} onCenter={setMapCenter} onFailure={() => setMapFailed(true)} />
-          : allDone || items.length > 0 ? <AreaNote muted>지도에 표시할 위치가 있는 자원이 없어요. 목록에서 확인해 주세요.</AreaNote> : null}
+          : allDone || items.length > 0 ? <AreaNote muted>지도에 표시할 위치 정보가 있는 장소가 없어요. 목록에서 확인해 주세요.</AreaNote> : null}
         detail={selected && <ResourceDetail region={region} item={selected} heading={detailHeading} distance={selectedDistance} anchored={!!anchor}
           hidden={hiddenByFilter} isAnchor={anchor?.resourceId === selected.id} onAnchor={() => setAnchorFrom(selected)} onClose={closeDetail} />} />}
     {/* The source row follows the settled lists, so arriving rows never push it while it is on screen. */}
@@ -233,15 +233,15 @@ function ResourceDetail({ region, item, heading, distance, anchored, hidden, isA
   region: RegionRef; item: ResourceItem; heading: RefObject<HTMLHeadingElement | null>; distance: number | null; anchored: boolean; hidden: boolean; isAnchor: boolean; onAnchor: () => void; onClose: () => void;
 }) {
   return <DetailFrame id="resource-detail-heading" heading={heading} title={item.title} onClose={onClose}
-    note={hidden ? "지금 고른 유형 목록에는 보이지 않는 자원이에요." : null}>
+    note={hidden ? "지금 선택한 유형에는 포함되지 않는 장소예요." : null}>
     <ResourceDetails key={introKey(region, item)} region={region} item={item}
-      actions={item.point && <div className="flex flex-wrap gap-2"><button type="button" className="region-button min-h-11" disabled={isAnchor} onClick={onAnchor}>{isAnchor ? "현재 기준점이에요" : "이 자원을 기준점으로"}</button></div>}>
+      actions={item.point && <div className="flex flex-wrap gap-2"><button type="button" className="region-button min-h-11" disabled={isAnchor} onClick={onAnchor}>{isAnchor ? "현재 기준점이에요" : "이 장소를 기준점으로 정하기"}</button></div>}>
     <Facts>
       <dt className="text-muted">유형</dt><dd>{LABEL[item.kind]}</dd>
       <dt className="text-muted">주소</dt><dd>{item.address || "주소 정보 없음"}</dd>
-      <dt className="text-muted">지도 위치</dt><dd>{item.point ? "있음" : "없음 · 거리를 계산할 수 없어요"}</dd>
-      {anchored && <><dt className="text-muted">기준점에서</dt><dd className="font-bold tabular-nums">{distance === null ? "거리 미확인" : `직선거리 약 ${km(distance)}`}</dd></>}
-      {modified(item.modifiedAt) && <><dt className="text-muted">목록 원천 수정일</dt><dd className="tabular-nums">{modified(item.modifiedAt)}</dd></>}
+      <dt className="text-muted">지도 위치</dt><dd>{item.point ? "지도에 표시됨" : "위치 정보 없음 · 거리를 계산할 수 없어요"}</dd>
+      {anchored && <><dt className="text-muted">기준점과의 거리</dt><dd className="font-bold tabular-nums">{distance === null ? "거리 미확인" : `직선거리 약 ${km(distance)}`}</dd></>}
+      {modified(item.modifiedAt) && <><dt className="text-muted">등록 정보 수정일</dt><dd className="tabular-nums">{modified(item.modifiedAt)}</dd></>}
     </Facts>
     </ResourceDetails>
   </DetailFrame>;

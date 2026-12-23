@@ -19,13 +19,13 @@ export function filterEditions(items: Edition[], q: SearchContext): Edition[] {
 }
 export function currentEditions(r: RegionResult): Edition[] {
   if (r.query.kind !== "15" || r.resources.source !== SOURCE || r.resources.status === "unavailable") return [];
-  return r.resources.items.map(a => ({ id: currentEditionId(a), festivalId: `kto-${a.id}`, name: a.title, year: Number(a.start?.slice(0, 4)), region: { province: r.query.province, district: r.query.district, name: `${r.region.provinceName} ${r.region.districtName}` }, origin: "current", ...(validPoint({latitude:a.latitude,longitude:a.longitude}) ? {point:{latitude:a.latitude!,longitude:a.longitude!}} : {}), start: a.start, end: a.end, status: "현재 등록 정보", statusNote: "실제 개최·취소·변경은 미확인. 현재 조회값이며 과거 회차 보관본이 아닙니다.", themes: [], address: a.address || "주소 미확보", source: { title: "한국관광공사 현재 등록 축제·행사", url: SOURCE, checkedAt: r.resources.collectedAt, publishedAt: null, sha256: null, note: `contentId ${a.id} · 수정 표기 ${a.modifiedAt ?? "미확보"} · 전체 ${r.resources.total}건/${r.resources.pages}페이지 조회. 조회 조건 ${r.query.start}~${r.query.end}와 겹치는 등록 행사` }, visits: null, costs: [], missing: ["회차별 보관 원문", "실제 개최·취소 확인", "회차와 연결한 방문 이력", "전체 예산·결산"] }));
+  return r.resources.items.map(a => ({ id: currentEditionId(a), festivalId: `kto-${a.id}`, name: a.title, year: Number(a.start?.slice(0, 4)), region: { province: r.query.province, district: r.query.district, name: `${r.region.provinceName} ${r.region.districtName}` }, origin: "current", ...(validPoint({latitude:a.latitude,longitude:a.longitude}) ? {point:{latitude:a.latitude!,longitude:a.longitude!}} : {}), start: a.start, end: a.end, status: "현재 등록 정보", statusNote: "실제 개최·취소·변경 여부는 확인되지 않았습니다. 현재 등록된 정보이며 과거 회차 보관 자료가 아닙니다.", themes: [], address: a.address || "주소 미확보", source: { title: "한국관광공사 현재 등록 축제·행사", url: SOURCE, checkedAt: r.resources.collectedAt, publishedAt: null, sha256: null, note: `contentId ${a.id} · 수정 표기 ${a.modifiedAt ?? "미확보"} · 전체 ${r.resources.total}건/${r.resources.pages}페이지 조회. 조회 조건 ${r.query.start}~${r.query.end}와 겹치는 등록 행사` }, visits: null, costs: [], missing: ["회차별 보관 원문", "실제 개최·취소 확인", "회차와 연결한 방문 이력", "전체 예산·결산"] }));
 }
 export function visitReason(e: Edition, reference?: Edition): string | null {
-  if (!e.visits || !e.visits.points.some(p => p.value !== null)) return "연속 방문 이력 미확보";
-  if (!e.start) return "개최 시작일 미확인";
-  if (e.status === "취소") return "취소 회차는 개최일 기준 비교 보류";
-  if (reference?.visits && ["metric", "unit", "method", "regionCode"].some(k => e.visits![k as keyof typeof e.visits] !== reference.visits![k as keyof typeof reference.visits])) return "지역·지표·단위·측정 방법이 달라 같은 축의 비교 보류";
+  if (!e.visits || !e.visits.points.some(p => p.value !== null)) return "일별 방문 자료가 확보되지 않음";
+  if (!e.start) return "개최 시작일이 확인되지 않음";
+  if (e.status === "취소") return "취소된 회차는 개최일 기준으로 비교하지 않음";
+  if (reference?.visits && ["metric", "unit", "method", "regionCode"].some(k => e.visits![k as keyof typeof e.visits] !== reference.visits![k as keyof typeof reference.visits])) return "지역·지표·단위·측정 방법이 달라 같은 기준으로 비교하지 않음";
   return null;
 }
 export function relativePoints(e: Edition, from = -7, to = 7) {
@@ -34,11 +34,11 @@ export function relativePoints(e: Edition, from = -7, to = 7) {
   return Array.from({ length: to - from + 1 }, (_, i) => { const offset = from + i, date = addDays(e.start!, offset); return { offset, date, value: points.get(date) ?? null }; });
 }
 export function costReason(a: Cost, b: Cost): string | null {
-  if ([a.scopeId, b.scopeId, a.stage, b.stage, a.department, b.department].some(v => !v || v.includes("미확인"))) return "금액 단계·포함 범위·부서 미확인으로 비교 보류";
-  if (["scopeId", "stage", "department", "unit"].some(k => a[k as keyof Cost] !== b[k as keyof Cost])) return "사업·포함 범위·금액 단계·부서가 달라 차액·순위 비교 보류";
-  if (a.vat === "미확인" || b.vat === "미확인") return "세금 포함 기준 미확인으로 차액·순위 비교 보류";
-  if (a.vat !== b.vat) return "세금 포함 기준이 달라 비교 보류";
-  if (a.year !== b.year) return "회계연도가 달라 공통 가격·범위 확인 후 비교 필요";
+  if ([a.scopeId, b.scopeId, a.stage, b.stage, a.department, b.department].some(v => !v || v.includes("미확인"))) return "금액 단계·포함 범위·담당 부서 중 미확인 항목이 있어 비교하지 않음";
+  if (["scopeId", "stage", "department", "unit"].some(k => a[k as keyof Cost] !== b[k as keyof Cost])) return "사업·포함 범위·금액 단계·담당 부서가 달라 차액과 순위를 비교하지 않음";
+  if (a.vat === "미확인" || b.vat === "미확인") return "부가세 포함 여부를 확인할 수 없어 차액과 순위를 비교하지 않음";
+  if (a.vat !== b.vat) return "부가세 포함 여부가 달라 비교하지 않음";
+  if (a.year !== b.year) return "회계연도가 달라 연도별 가격 기준과 포함 범위를 확인한 뒤 비교해야 함";
   return null;
 }
 export function composition(c: Cost): { label: string; amount: number; share: number }[] | null {
@@ -46,6 +46,6 @@ export function composition(c: Cost): { label: string; amount: number; share: nu
   return c.parts.map(p => ({ ...p, share: p.amount / c.amount }));
 }
 export function validRange(start: string, end: string, current = false) {
-  if (!day(start) || !day(end) || start > end || start < "2000-01-01" || end > "2035-12-31") throw new Error("올바른 조회 기간을 선택하세요.");
+  if (!day(start) || !day(end) || start > end || start < "2000-01-01" || end > "2035-12-31") throw new Error("2000년~2035년 안에서 시작일이 종료일보다 늦지 않게 기간을 선택해 주세요.");
   if (current) dates(start, end);
 }

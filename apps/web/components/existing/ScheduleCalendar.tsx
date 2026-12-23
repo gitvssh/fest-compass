@@ -50,7 +50,7 @@ export function ScheduleCalendar({ region, month, result, onMonth, heading }: {
     <LoadState loading={result.loading} failure={result.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="달력 정보를" onRetry={result.retry} />
     {data && <>
       {holidays && holidays.status !== "complete" && <p className="rounded-xl bg-paper p-3 text-sm">
-        {holidays.status === "unknown" ? "이 기간의 공휴일 정보를 불러올 수 없어요." : `일부 날짜(${holidays.uncovered.map(r => periodLabel(r.start, r.end)).join(", ")})의 공휴일 정보를 불러올 수 없어요.`}
+        {holidays.status === "unknown" ? "이 기간은 등록된 공휴일 자료가 없어 달력에 공휴일이 표시되지 않아요." : `일부 기간(${holidays.uncovered.map(r => periodLabel(r.start, r.end)).join(", ")})은 공휴일 자료가 없어 달력에 표시되지 않아요.`}
       </p>}
       <TableScroll label={`${monthTitle(month)} 달력`}>
         <table className="w-full min-w-[36rem] table-fixed border-collapse text-xs">

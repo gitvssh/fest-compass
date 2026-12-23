@@ -44,7 +44,7 @@ export function FestivalPeriodTrend({ data, initial, initialMetric, missingReque
   function chooseMetric(next: PeriodMetric) { setMetric(next); sync(id, next); }
   const host = bundle?.host ?? null, hostTrend = bundle?.hostTrend ?? null, hostName = host?.name ?? hostTrend?.name ?? null;
   return <div className="space-y-6">
-    <header className="space-y-3"><p className="text-xs font-extrabold text-blue">한국관광 데이터랩 · 문화관광축제 {data.festivals.length}곳</p><h1 className="text-3xl font-extrabold">축제별 방문 자료</h1><p className="max-w-3xl text-sm leading-7 text-muted">축제를 골라 해마다 방문, 축제 기간과 평소의 차이, 방문객 성·연령, 많이 찾은 곳을 봐요.</p><Link href="/compare/scale" className="region-button">{data.festivals.length}곳 방문 규모 한눈에 보기</Link></header>
+    <header className="space-y-3"><p className="text-xs font-extrabold text-blue">한국관광 데이터랩 · 문화관광축제 {data.festivals.length}곳</p><h1 className="text-3xl font-extrabold">축제별 방문 자료</h1><p className="max-w-3xl text-sm leading-7 text-muted">축제를 선택해 연도별 방문 흐름, 축제 기간과 평소의 차이, 방문객 성·연령, 많이 검색한 목적지를 살펴보세요.</p><Link href="/compare/scale" className="region-button">{data.festivals.length}곳 방문 규모 한눈에 보기</Link></header>
     <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <section className="region-card space-y-3 self-start" aria-labelledby="period-trend-picker">
         <h2 id="period-trend-picker" className="text-lg font-extrabold">축제 선택</h2>
@@ -65,14 +65,14 @@ export function FestivalPeriodTrend({ data, initial, initialMetric, missingReque
             <RegionProfileCards profile={host} officialUrl={data.regionOfficialUrl} />
           </div>}
           {hostTrend && data.regionOfficialUrl && <div key={`host-trend-${hostTrend.code}`} className="space-y-3">
-            <p className="text-sm font-bold">개최지 {hostTrend.name} 전체 자료 <span className="font-normal text-muted">· 축제 기간만이 아닌 지역 전체의 해마다 값</span></p>
+            <p className="text-sm font-bold">개최지 {hostTrend.name} 전체 자료 <span className="font-normal text-muted">· 축제 기간뿐 아니라 지역 전체의 연도별 추이</span></p>
             <RegionTrendCards trend={hostTrend} officialUrl={data.regionOfficialUrl} />
           </div>}
         </> : id ? <section className="region-card space-y-3" aria-labelledby="period-trend-loading" aria-busy={remote.loading}>
           {/* Not a heading: the festival heading appears with its values, and focus moves there. */}
           <p id="period-trend-loading" className="text-xl font-extrabold">{chosen?.name ?? "축제 자료"}</p>
           <LoadState loading={remote.loading} failure={remote.failure} hasData={false} subject="축제 자료를" onRetry={remote.retry} retryLabel="축제 자료 다시 불러오기" />
-        </section> : !missing && <section className="region-card"><p className="text-sm font-bold">목록에서 축제를 고르면 해마다 방문 흐름, 축제 기간과 평소 비교, 방문객 성·연령, 목적지 검색순위를 보여 줘요.</p></section>}
+        </section> : !missing && <section className="region-card"><p className="text-sm font-bold">목록에서 축제를 선택하면 연도별 방문 흐름, 축제 기간과 평소 비교, 방문객 성·연령, 목적지 검색순위를 확인할 수 있어요.</p></section>}
       </div>
     </div>
   </div>;
@@ -130,13 +130,13 @@ function YearDetail({ year, unit }: { year: FestivalPeriodYear; unit: string }) 
   return <div className="rounded-xl bg-paper p-3" aria-live="polite">
     <p className="text-sm font-extrabold">{year.year}년 개최기간</p>
     <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-muted">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl>
-    {year.foreign === 0 && <p className="mt-2 text-xs text-muted">외국인 수는 원문 기준입니다.</p>}
+    {year.foreign === 0 && <p className="mt-2 text-xs text-muted">외국인 0명도 데이터랩 원문에 표기된 값이에요.</p>}
   </div>;
 }
 
 function RawTable({ header, festival }: { header: string[]; festival: FestivalTrendView }) {
   return <details className="text-sm"><summary className="cursor-pointer font-bold">원문 표 보기</summary>
-    <p className="mt-2 text-xs leading-5 text-muted">전년도는 직전에 자료가 있는 연도를 가리킬 수 있습니다.</p>
+    <p className="mt-2 text-xs leading-5 text-muted">원문 표의 ‘전년도’는 바로 앞 해가 아니라 직전에 자료가 있는 연도를 뜻할 수 있어요.</p>
     <div className="relative mt-2 max-h-80 overflow-auto rounded-xl border border-ink/10" role="region" aria-label={`${festival.name} 원문 표`} tabIndex={0}>
       <table className="min-w-max text-left text-xs"><caption className="sr-only">{festival.name} 연도별 방문자 추이 원문</caption>
         <thead><tr>{header.map(h => <th key={h} scope="col" className="whitespace-nowrap bg-paper p-2">{h}</th>)}</tr></thead>

@@ -74,7 +74,7 @@ export function RelatedSearch({ target, subject, region, topics, years = [], def
         onChange={e => setQuery(e.target.value)} onKeyDown={onKeyDown}
         className="workspace-input block" />
       {query !== standard && <button type="button" className="region-button min-h-8 px-2 py-1 text-xs"
-        onClick={() => { setQuery(standard); input.current?.focus(); }}>기본 검색어로</button>}
+        onClick={() => { setQuery(standard); input.current?.focus(); }}>기본 검색어로 되돌리기</button>}
     </div>
     {url ? <div className="space-y-1">
       <a ref={link} href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" aria-describedby={`${id}-hint`}

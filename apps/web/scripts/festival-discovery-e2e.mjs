@@ -190,7 +190,7 @@ async function typeChips() {
     // A type with no registration this year: an honest empty answer.
     await chip(page, "생태자연").click();
     await waitAddress(page, `type=${ECO}`);
-    await visible(page.getByText("검색어·지역·유형을 바꿔 다시 찾아보세요.", { exact: true }));
+    await visible(page.getByText("조건에 맞는 축제를 찾지 못했어요. 검색어·지역·유형을 바꿔 다시 찾아보세요.", { exact: true }));
     await visible(chips(page).locator("..").getByText("생태자연축제 0건", { exact: true }));
     assert.equal(await page.getByRole("button", { name: /생태자연축제 \d+건 보기/ }).count(), 0, "nothing to jump to");
     passed.push("type-empty-answer");
@@ -249,10 +249,10 @@ async function markFilter() {
     await waitAddress(page, "type=all");
     await visible(page.getByRole("heading", { level: 2, name: "모든 축제 검색 결과", exact: true }));
     assert.deepEqual(await pressedChips(page), ["전체"]);
-    const filter = page.getByRole("group", { name: "소개 글로 거르기" });
+    const filter = page.getByRole("group", { name: "소개 글 내용으로 추리기" });
     const counts = (await filter.getByRole("button").allInnerTexts()).map(s => s.replace(/\s+/g, " ").trim());
     assert.deepEqual(counts, ["체험 17", "어린이·가족 15", "무료 16"], "how many listed festivals carry each mark");
-    await visible(page.getByText("소개 글 확인 전 15건", { exact: true }));
+    await visible(page.getByText("소개 글 미확인 15건", { exact: true }));
     passed.push("all-festivals-national-list", "mark-counts");
 
     // Marks filter on the page (no new search), AND across marks; cards show their marks; focus stays.
@@ -264,21 +264,21 @@ async function markFilter() {
     await filter.getByRole("button", { name: /^어린이·가족/ }).click();
     await waitAddress(page, "mark=experience,family&type=all");
     await visible(page.getByText("축제 47건 중 체험·어린이·가족 15건", { exact: true }));
-    await visible(page.getByText("소개 글을 아직 확인하지 못한 15건은 빠져요", { exact: true }));
+    await visible(page.getByText("소개 글이 아직 확인되지 않은 15건은 결과에서 제외돼요", { exact: true }));
     assert.equal(calls.filter(c => c.endpoint === "festivals").length, before, "filtering asks the server nothing");
     for (const card of await results(page).getByRole("link").all()) { await includes(card, "체험"); await includes(card, "어린이·가족"); }
     passed.push("mark-filter-on-page", "mark-filter-and", "mark-unchecked-left-out");
 
     // Nothing left: say so and offer to lift the marks.
     await filter.getByRole("button", { name: /^무료/ }).click();
-    await visible(page.getByText("체험·어린이·가족·무료 표시가 있는 축제가 이 목록에는 없어요.", { exact: true }));
-    await page.getByRole("button", { name: "거르기 지우기", exact: true }).click();
+    await visible(page.getByText("현재 목록에는 체험·어린이·가족·무료 조건에 맞는 축제가 없어요.", { exact: true }));
+    await page.getByRole("button", { name: "선택 조건 해제", exact: true }).click();
     await waitAddress(page, "type=all");
     assert.equal(await results(page).getByRole("listitem").count(), 40, "the whole list again (first 40)");
     // The address keeps the marks.
     await page.goto(`${base}/existing/search?type=all&mark=free`);
     await visible(page.getByText("축제 47건 중 무료 16건", { exact: true }));
-    assert.deepEqual(await page.getByRole("group", { name: "소개 글로 거르기" }).locator("button[aria-pressed=true]").allInnerTexts().then(a => a.map(s => s.replace(/\s+/g, " ").trim())), ["무료 16"]);
+    assert.deepEqual(await page.getByRole("group", { name: "소개 글 내용으로 추리기" }).locator("button[aria-pressed=true]").allInnerTexts().then(a => a.map(s => s.replace(/\s+/g, " ").trim())), ["무료 16"]);
     passed.push("mark-filter-empty-and-clear", "mark-filter-address");
 
     // A festival's header shows its marks and the words they were read from.
@@ -286,13 +286,13 @@ async function markFilter() {
     await visible(page.getByRole("heading", { level: 1, name: MARKED.name, exact: true }));
     const header = page.locator("main header");
     await includes(header, "체험"); await includes(header, "무료");
-    await page.getByRole("button", { name: "소개 글 근거", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "등록 소개 글에서 찾은 표시" });
+    await page.getByRole("button", { name: "소개 글 원문 보기", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "행사 소개 글에서 확인한 내용" });
     await includes(dialog, "“검증용 딸기 따기 체험”");
     await includes(dialog, "“입장료 무료”");
     await includes(dialog, "실제 운영 여부는 주최 측 안내를 확인해 주세요.");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "소개 글 근거");
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "소개 글 원문 보기");
     await noInternalWording(page, "marks");
     passed.push("mark-header-evidence");
   } finally { await context.close(); }
@@ -401,7 +401,7 @@ async function scaleRanking() {
     await criteria.click();
     const dialog = page.getByRole("dialog", { name: "방문 규모를 읽는 기준" });
     await includes(dialog, "60% 이상");
-    await includes(dialog, "행사장 입장객이 아니에요");
+    await includes(dialog, "실제 행사장 입장객 수와는 달라요");
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "기준");

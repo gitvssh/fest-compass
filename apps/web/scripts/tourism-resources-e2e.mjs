@@ -177,10 +177,10 @@ async function noPageOverflow(page, label) {
   assert.ok(scroll <= inner, `${label}: page scrollWidth ${scroll} > ${inner}`);
 }
 const FLOW = {
-  existing: { section: "resources-heading", detailHeading: "resource-detail-heading", hiddenDetail: "지금 고른 유형 목록에는 보이지 않는 자원이에요.", url: existingUrl,
-    distanceTerm: "기준점에서", distanceText: value => `직선거리 약 ${kmText(value)}` },
-  new: { section: "new-resources-heading", detailHeading: "new-resource-detail-heading", hiddenDetail: "지금 목록 조건에서는 보이지 않는 자원이에요.", url: newUrl,
-    distanceTerm: "기준점", distanceText: value => `기준점에서 직선거리 약 ${kmText(value)}` },
+  existing: { section: "resources-heading", detailHeading: "resource-detail-heading", hiddenDetail: "지금 선택한 유형에는 포함되지 않는 장소예요.", url: existingUrl,
+    distanceTerm: "기준점과의 거리", distanceText: value => `직선거리 약 ${kmText(value)}` },
+  new: { section: "new-resources-heading", detailHeading: "new-resource-detail-heading", hiddenDetail: "현재 선택한 유형이나 반경 조건에서는 목록에 보이지 않는 곳이에요.", url: newUrl,
+    distanceTerm: "기준점과의 거리", distanceText: value => `기준점에서 직선거리 약 ${kmText(value)}` },
 };
 const section = (page, flow) => page.locator(`section[aria-labelledby="${FLOW[flow].section}"]`);
 const typeGroup = page => page.getByRole("group", { name: "자원 유형" });
@@ -416,10 +416,10 @@ async function independentLoading(flow) {
   const failed = page.getByRole("alert").filter({ hasText: "음식점 목록을 불러오지 못했어요." });
   await visible(failed);
   await visible(page.getByText("숙박 목록을 불러오고 있어요…", { exact: true }));
-  await excludes(section(page, flow), /음식점 0건|음식점: 조회한 등록 결과가 없어요/, `${flow}: a failed kind is not zero`);
+  await excludes(section(page, flow), /음식점 0건|음식점: 등록된 곳이 없어요/, `${flow}: a failed kind is not zero`);
   assert.equal(await kindCount(page, "39", 0).count(), 0, `${flow}: a failed kind never states 0건`);
   assert.equal(await kindCount(page, "32", 0).count(), 0, `${flow}: a loading kind never states 0건`);
-  await visible(page.getByText("현재 목록 3건 · 지도 2건", { exact: true }));
+  await visible(page.getByText("현재 목록 3건 · 지도 표시 2건", { exact: true }));
   await held.release();
   await settled(page, ["32"]);
   await visible(rowButton(page, S32));
@@ -427,7 +427,7 @@ async function independentLoading(flow) {
   const mark = calls.length;
   await failed.getByRole("button", { name: "다시 불러오기", exact: true }).click();
   await settled(page, ["39"]);
-  await visible(page.getByText("현재 목록 10건 · 지도 8건", { exact: true }));
+  await visible(page.getByText("현재 목록 10건 · 지도 표시 8건", { exact: true }));
   assert.deepEqual(listTypes(mark), ["39"], `${flow}: retry asks only the failed kind`);
   await visible(rowButton(page, A12));
   passed.push(`${flow}-independent-kind-failure-delay-and-retry`);
@@ -437,7 +437,7 @@ async function independentLoading(flow) {
   await introSettled(page, F39);
   assert.equal(await ddOf(detail(page, F39), "유형").innerText(), "음식점");
   assert.equal(await ddOf(detail(page, F39), "주소").innerText(), F39.address);
-  assert.equal(await ddOf(detail(page, F39), "목록 원천 수정일").innerText(), "2026-09-02", `${flow}: list date labelled as the list's`);
+  assert.equal(await ddOf(detail(page, F39), "등록 정보 수정일").innerText(), "2026-09-02", `${flow}: list date labelled as the list's`);
   await visible(intro(page, F39));
   await includes(intro(page, F39), "<b>굵게</b>", `${flow}: markup-looking text stays literal`);
   assert.equal(await intro(page, F39).locator("b").count(), 0, `${flow}: no element injected from the introduction`);
@@ -470,7 +470,7 @@ async function independentLoading(flow) {
   await introSettled(page, R32);
   const introFailed = detail(page, R32).getByRole("alert").filter({ hasText: "소개를 불러오지 못했어요." });
   await visible(introFailed);
-  assert.equal(await ddOf(detail(page, R32), "지도 위치").innerText(), "없음 · 거리를 계산할 수 없어요");
+  assert.equal(await ddOf(detail(page, R32), "지도 위치").innerText(), "위치 정보 없음 · 거리를 계산할 수 없어요");
   await visible(rowButton(page, A12)); // the list stays usable
   detailOutcome.delete(R32.id);
   await introFailed.getByRole("button", { name: `${R32.title} 소개 다시 불러오기`, exact: true }).click();
@@ -511,7 +511,7 @@ async function regionGuard(flow) {
   assert.equal(await rowButton(page, F39).count(), 0, `${flow}: no row from another region's answer`);
   assert.equal(await rowButton(page, foreign).count(), 0, `${flow}: the foreign row is never shown`);
   assert.equal(await kindCount(page, "39", 1).count(), 0, `${flow}: the foreign count is never shown`);
-  await visible(page.getByText("현재 목록 2건 · 지도 1건", { exact: true }));
+  await visible(page.getByText("현재 목록 2건 · 지도 표시 1건", { exact: true }));
   await visible(rowButton(page, A12));
 
   const mark = calls.length, retryFailed = gate(listOf("39"), `${flow} failed retry after foreign answer`);
@@ -551,7 +551,7 @@ async function allTypesOff(flow) {
   await page.goto(FLOW[flow].url("?types=12,39"));
   await settled(page, ["12", "39"]);
   await openDetail(page, flow, A12);
-  await detail(page, A12).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await detail(page, A12).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await visible(anchorLabel(page, A12));
   await openDetail(page, flow, F39);
   await introSettled(page, F39);
@@ -590,7 +590,7 @@ async function largeList(flow) {
     await page.goto(FLOW[flow].url("?types=39"));
     await settled(page, ["39"]);
     assert.equal(await rows.count(), BULK.length, `${flow}: every place listed`);
-    await visible(page.getByText(`현재 목록 ${countWord(BULK.length)} · 지도 ${countWord(BULK.length)}`, { exact: true }));
+    await visible(page.getByText(`현재 목록 ${countWord(BULK.length)} · 지도 표시 ${countWord(BULK.length)}`, { exact: true }));
     await waitMapPlaces(page, BULK.length);
     const dense = await mapState(page);
     assert.deepEqual([...dense.ids].sort(), BULK.map(r => r.id).sort(), `${flow}: every located ID occurs exactly once across map buttons`);
@@ -622,14 +622,14 @@ async function largeList(flow) {
     await closeClusterIfOpen(page);
 
     await openDetail(page, flow, BULK_ANCHOR);
-    await detail(page, BULK_ANCHOR).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+    await detail(page, BULK_ANCHOR).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
     await visible(anchorLabel(page, BULK_ANCHOR));
     await openDetail(page, flow, BULK_FAR); // the last row, reached by scrolling inside the list
     const farDistance = ddOf(detail(page, BULK_FAR), FLOW[flow].distanceTerm), farText = FLOW[flow].distanceText(distanceKm(BULK_ANCHOR.point, BULK_FAR.point));
     assert.equal(await farDistance.innerText(), farText, `${flow}: far place distance`);
 
     await page.getByLabel("반경").selectOption(String(BULK_RADIUS));
-    await visible(page.getByText(`현재 목록 ${countWord(BULK_INSIDE.length)} · 지도 ${countWord(BULK_INSIDE.length)} · 기준점 ${BULK_RADIUS}km 안 ${countWord(BULK_INSIDE.length)}`, { exact: true }));
+    await visible(page.getByText(`현재 목록 ${countWord(BULK_INSIDE.length)} · 지도 표시 ${countWord(BULK_INSIDE.length)} · 기준점 ${BULK_RADIUS}km 안 ${countWord(BULK_INSIDE.length)}`, { exact: true }));
     await waitMapPlaces(page, BULK_INSIDE.length);
     const filteredMap = await mapState(page);
     assert.equal(filteredMap.overlap, null, `${flow}: no overlapping map buttons inside the radius`);
@@ -970,7 +970,7 @@ async function arrival() {
   passed.push("existing-arrival-restaurant-adds-kind-once-waits-full-list-focus");
 
   // Filters keep the open detail and the anchor.
-  await detail(page, F39).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await detail(page, F39).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await visible(anchorLabel(page, F39));
   await typeButton(page, "39").click();
   await page.waitForFunction(() => new URL(location.href).searchParams.get("types") === null);
@@ -1041,14 +1041,14 @@ async function compareIndependently() {
   await waitFocusId(page, "new-compare-heading");
   assert.equal(await compare(page).getByRole("article").count(), 2);
 
-  await detail(page, G39).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await detail(page, G39).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await visible(anchorLabel(page, G39));
   await visible(page.getByRole("heading", { name: "함께 보기 2/2", exact: true }));
   await typeButton(page, "39").click();
   await waitTypes(page, "12,14,32");
   assert.equal(await rowButton(page, F39).count(), 0);
   await visible(detail(page, G39).getByText(FLOW.new.hiddenDetail, { exact: true }));
-  await visible(compareCard(page, F39).getByText("지금 목록 조건에서는 보이지 않아요.", { exact: true }));
+  await visible(compareCard(page, F39).getByText("지금 선택한 조건의 목록에는 보이지 않는 장소예요.", { exact: true }));
   await visible(anchorLabel(page, G39));
   await compare(page).getByRole("button", { name: `${F39.title} 함께 보기에서 빼기`, exact: true }).click();
   await waitFocusId(page, "new-compare-heading");

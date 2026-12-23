@@ -28,7 +28,7 @@ export function PeriodBars({ edition, scaleMax }: { edition: EditionHistory; sca
           {r.value !== null && <span className={`block h-full rounded-full ${r.festival ? "bg-blue" : "bg-[#a3afbf]"}`} style={{ width: `${Math.max(2, (r.value / scale) * 100)}%` }} />}
         </dd>
         <dd className={`text-right tabular-nums ${r.festival ? "font-extrabold" : ""}`}>
-          {r.value !== null ? <>{number(r.value)}<span className="font-normal text-muted">명/일</span></> : <span className="text-muted">{r.missing ? "값 없는 날 있음" : "—"}</span>}
+          {r.value !== null ? <>{number(r.value)}<span className="font-normal text-muted">명/일</span></> : <span className="text-muted">{r.missing ? "일부 날짜 자료 없음" : "—"}</span>}
         </dd>
       </Fragment>)}
     </dl>

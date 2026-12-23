@@ -16,9 +16,9 @@ export function applyVenueEvidence(draft: PlanDraft, optionId: string, source: S
   if (!selected) throw new Error("장소로 입력할 관광지·문화시설 자료를 선택하세요.");
   const option = draft.options.find(o => o.id === optionId);
   if (!option) throw new Error("연결할 후보를 먼저 선택하세요.");
-  if (option.venue === selected.venue) throw new Error("같은 장소가 입력되어 있습니다. 필요하면 일반 근거 연결을 사용하세요.");
+  if (option.venue === selected.venue) throw new Error("이미 같은 장소가 입력되어 있습니다. 자료만 더 연결하려면 '판단 근거 연결'을 이용해 주세요.");
   const existing = draft.evidence.find(e => e.key === source.key);
-  if (existing && JSON.stringify(existing) !== JSON.stringify(source)) throw new Error("같은 근거 식별자의 내용이 다릅니다. 기존 사본을 확인하세요.");
+  if (existing && JSON.stringify(existing) !== JSON.stringify(source)) throw new Error("이미 담아 둔 같은 근거 자료와 내용이 다릅니다. 기존에 연결된 자료를 먼저 확인해 주세요.");
   const next = option.links.some(l => l.sourceKey === source.key && l.field === "venue")
     ? copy(draft) : connectEvidence(draft, optionId, source, "venue", reason);
   next.options.find(o => o.id === optionId)!.venue = selected.venue;

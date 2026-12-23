@@ -88,7 +88,7 @@ export default function RegionStreetMap(props: RegionMapProps & { onFallback: ()
           const item = document.createElement("button"); item.type = "button"; item.className = "map-popup-item";
           item.textContent = `${row.number}. ${row.resource.title}`; item.setAttribute("aria-pressed", String(row.resource.id === props.selected));
           item.addEventListener("click", () => latest.current.onResource(row.resource.id)); body.append(item);
-          const address = document.createElement("p"); address.textContent = row.resource.address || "주소 미확보"; body.append(address);
+          const address = document.createElement("p"); address.textContent = row.resource.address || "주소 정보 없음"; body.append(address);
         }
         const marker = L.marker([lat, lon], { icon: L.divIcon({ html: button, className: "map-label-container", iconSize: [40, 40], iconAnchor: [20, 20] }), keyboard: false }).addTo(layers).bindPopup(body, { maxWidth: 280, maxHeight: 220 });
         button.addEventListener("click", event => { event.stopPropagation(); marker.openPopup(); if (!group) latest.current.onResource(rows[0].resource.id); });
@@ -116,13 +116,13 @@ export default function RegionStreetMap(props: RegionMapProps & { onFallback: ()
   return <div className="relative isolate overflow-hidden rounded-2xl border border-ink/15 bg-[#e9f1f4]">
     <RegionBoundaryLayer engine={engine} province={props.province} district={props.district} onProvince={props.onProvince} onDistrict={props.onDistrict} onBoundary={props.onBoundary} />
     {props.province && boundaryBounds(props.province, props.district) && <div className="bg-white px-3 pb-2"><button className="region-button" disabled={!engine} onClick={fitBoundary}>선택 지역 경계에 맞추기</button></div>}
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3"><span className="text-xs font-bold">{props.province ? "자료 좌표 · 주변 도로" : "전국 · 시도 표식 선택"}</span><div className="flex flex-wrap gap-1"><button className="region-button" aria-label="확대" disabled={!engine || zoom >= 18} onClick={() => engine?.map.zoomIn()}>＋</button><button className="region-button" aria-label="축소" disabled={!engine || zoom <= 5} onClick={() => engine?.map.zoomOut()}>−</button><button className="region-button" disabled={!engine} onClick={fit}>{props.province ? "조회 자료에 맞추기" : "전국 범위로 맞추기"}</button></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3"><span className="text-xs font-bold">{props.province ? "자료 위치 · 주변 도로" : "전국 · 시도 선택"}</span><div className="flex flex-wrap gap-1"><button className="region-button" aria-label="확대" disabled={!engine || zoom >= 18} onClick={() => engine?.map.zoomIn()}>＋</button><button className="region-button" aria-label="축소" disabled={!engine || zoom <= 5} onClick={() => engine?.map.zoomOut()}>−</button><button className="region-button" disabled={!engine} onClick={fit}>{props.province ? "자료가 모두 보이게 맞추기" : "전국 범위로 맞추기"}</button></div></div>
     <div ref={element} role="group" aria-label="전국 지역 탐색 지도" className="region-street-map h-[420px] w-full sm:h-[510px]" />
     <div className="space-y-2 bg-white p-3 text-xs leading-5 text-muted">
       {(tileError || loadError) && <p role="status" className="rounded-lg bg-amber-50 p-2 text-amber-950">배경 지도를 불러오지 못한 부분이 있습니다. 자료 목록은 계속 사용할 수 있습니다. <button className="underline" onClick={props.onFallback}>간단 지도로 보기</button></p>}
-      {props.province && <div className="flex flex-wrap gap-2"><button className="region-button" disabled={!engine || !changed} onClick={applyBounds}>이 영역의 자료 보기</button><button className="region-button" onClick={() => { props.onBounds(null); setChanged(false); }}>공간 필터 해제</button></div>}
-      <p>{props.appliedBounds ? "붉은 점선: 적용한 조회 영역. " : ""}지도 이동만으로 조회 조건은 바뀌지 않습니다. 드래그·두 손가락 확대 또는 지도에 초점을 두고 방향키·+/−로 이동하세요. 마우스 휠은 페이지를 스크롤합니다.</p>
-      <p>묶음 숫자는 가까운 자료 건수입니다. 시도 표식은 선택용이며 행정경계가 아닙니다. 배경의 도로·경계와 관광자료의 기준일은 다를 수 있고 장소 사용 가능 여부는 별도 확인이 필요합니다.</p>
+      {props.province && <div className="flex flex-wrap gap-2"><button className="region-button" disabled={!engine || !changed} onClick={applyBounds}>이 영역의 자료 보기</button><button className="region-button" onClick={() => { props.onBounds(null); setChanged(false); }}>조회 영역 해제</button></div>}
+      <p>{props.appliedBounds ? "붉은 점선: 적용한 조회 영역. " : ""}지도를 움직이는 것만으로는 조회 결과가 바뀌지 않으며, 지역을 선택한 뒤 ‘이 영역의 자료 보기’를 눌러야 목록에 반영됩니다. 드래그·두 손가락 확대 또는 지도를 선택한 뒤 방향키·+/−로 이동할 수 있고, 마우스 휠은 화면을 스크롤합니다.</p>
+      <p>원 안의 ‘건’ 표시 숫자는 가까운 자료가 묶여 있다는 뜻이며 누르면 목록이 펼쳐집니다. 시도 버튼은 지역 선택용이며 행정경계가 아닙니다. 배경지도의 도로·경계와 관광자료의 기준일은 다를 수 있고, 실제 장소 사용 가능 여부는 따로 확인해야 합니다.</p>
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" className="underline">배경지도 오류 안내</a></p>
     </div>
   </div>;

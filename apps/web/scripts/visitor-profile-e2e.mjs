@@ -292,8 +292,8 @@ async function profileContent({ page }) {
   const unit = ratios[values.indexOf(Math.max(...values))] / Math.max(...values);
   assert.ok(unit > 0 && Math.max(...ratios) <= 1.0001, "bars fit their track");
   ratios.forEach((r, i) => assert.ok(Math.abs(r - values[i] * unit) < 0.01, `bar ${i} on the shared scale`));
-  await profile(page).getByRole("button", { name: "성·연령 비율 표 보기", exact: true }).click();
-  const table = profile(page).getByRole("table", { name: "성·연령별 비율(%, 내국인 방문자 전체 중)" });
+  await profile(page).getByRole("button", { name: "성·연령별 비율 표 보기", exact: true }).click();
+  const table = profile(page).getByRole("table", { name: "성·연령별 비율(%, 전체 내국인 방문자 기준)" });
   for (const d of DEMOGRAPHICS) assert.deepEqual(await rowCells(table, d.ageBand), [d.ageBand, d.malePercent.toFixed(1), d.femalePercent.toFixed(1)]);
   passed.push("demographics-official-shares-chronological-shared-scale-table");
 
@@ -323,7 +323,7 @@ async function profileContent({ page }) {
   await groupButton(page, "외지인").click();
   passed.push("rank-groups-7-each-links-only-reviewed-three");
 
-  await keyboardDialog(page, profile(page).getByRole("button", { name: "방문자 특성 출처 보기", exact: true }), "방문자 특성 출처", "음식점·숙박은 빠져 있어요.",
+  await keyboardDialog(page, profile(page).getByRole("button", { name: "방문자 특성 출처 보기", exact: true }), "방문자 특성 출처", "음식점·숙박은 제외되며",
     async dialog => { assert.equal(await dialog.getByRole("link").getAttribute("href"), first.source.url, "official source page link"); });
   await checkSectionText(page);
   passed.push("source-dialog-keyboard-no-count-no-internal-no-residence");
@@ -384,7 +384,7 @@ async function profileContent({ page }) {
   body = served(page, "existing/history");
   await page.goto(visitsUrl(null, NONSAN));
   assert.equal((await body).visitorProfile, null, "other festival/region: null");
-  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 추이", exact: true }));
+  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 흐름", exact: true }));
   await flush(page);
   assert.equal(await profile(page).count(), 0);
   assert.equal(await page.getByRole("region", { name: /방문자 특성/ }).count(), 0, "no profile section at all");
@@ -420,7 +420,7 @@ async function destinationLinks({ page }) {
   // Remembered selection 상이암 + its center with a 1km radius; then an explicit link to the theme park wins.
   await resourceButton(page, ID.sangiam).click();
   await waitFocusId(page, "resource-detail-heading");
-  await page.getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await page.getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await page.getByLabel("반경").selectOption("1");
   await resourceButton(page, ID.themepark).waitFor({ state: "detached" });
   await menu(page, "과거 방문 흐름").click();
@@ -552,7 +552,7 @@ async function layouts() {
     const { context, page } = await openContext({ width, height });
     await page.goto(visitsUrl());
     await visible(profile(page));
-    await profile(page).getByRole("button", { name: "성·연령 비율 표 보기", exact: true }).click();
+    await profile(page).getByRole("button", { name: "성·연령별 비율 표 보기", exact: true }).click();
     await visible(rankLink(page, TITLE.themepark));
     await noPageOverflow(page, `${width} visitor profile`);
     const box = await rankLink(page, TITLE.themepark).boundingBox();

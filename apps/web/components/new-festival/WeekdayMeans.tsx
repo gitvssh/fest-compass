@@ -36,7 +36,7 @@ export function WeekdayMeans({ year, items, tableOpen, onTable }: { year: number
         <table className="w-full min-w-[420px] border-collapse text-sm">
           <caption className="px-3 py-2 text-left font-bold">{year}년 요일별 일평균 · 명/일 · 추정</caption>
           <thead><tr className="bg-paper text-left"><th scope="col" className="px-3 py-2">요일</th><th scope="col" className="px-3 py-2 text-right">날짜 수</th>
-            <th scope="col" className="px-3 py-2 text-right">합계(명)</th><th scope="col" className="px-3 py-2 text-right">일평균</th><th scope="col" className="px-3 py-2 text-right">값 0인 날</th></tr></thead>
+            <th scope="col" className="px-3 py-2 text-right">합계(명)</th><th scope="col" className="px-3 py-2 text-right">일평균(명)</th><th scope="col" className="px-3 py-2 text-right">집계값 0인 날</th></tr></thead>
           <tbody>{ordered.map(w => <tr key={w.weekday} className="border-t border-ink/10">
             <th scope="row" className="px-3 py-1.5 text-left font-normal">{w.label}요일</th>
             <td className="px-3 py-1.5 text-right tabular-nums">{w.days}일</td>

@@ -1,7 +1,7 @@
 import type { Period } from "./types";
 import type { Vat } from "./budget-types";
 
-export const RESULT_ORIGINS = { unknown: "출처 미확인", manual: "담당자 내부 기록", public: "공개 자료 전사 · 담당자 입력" } as const;
+export const RESULT_ORIGINS = { unknown: "출처 미확인", manual: "담당자 내부 기록", public: "공개 자료를 보고 담당자가 입력" } as const;
 export const RESULT_STAGES = { unknown: "단계 미확인", payment: "지급 기록", settlement: "정산 검토 자료" } as const;
 export const EVIDENCE_KINDS = { unknown: "종류 미확인", quote: "견적", contract: "계약", payment: "지급 증빙", settlement: "정산 자료", observation: "현장 기록" } as const;
 export type ResultValue = { value: string; origin: keyof typeof RESULT_ORIGINS; reference: string; missingReason: string };

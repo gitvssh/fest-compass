@@ -47,7 +47,7 @@ export function FestivalScale({ dataset, initialYear, initialSort, initialProvin
     <header className="space-y-3">
       <p className="text-xs font-extrabold text-blue">한국관광 데이터랩 · 문화관광축제 {dataset.festivals.length}곳</p>
       <h1 className="text-3xl font-extrabold">문화관광축제 방문 규모</h1>
-      <p className="max-w-3xl text-sm leading-7 text-muted">축제 기간에 얼마나 많이, 어디서 왔는지 한눈에 견줘 봐요.</p>
+      <p className="max-w-3xl text-sm leading-7 text-muted">축제 기간에 방문객이 얼마나 많이, 어디서 왔는지 한눈에 비교해 보세요.</p>
       <div className="flex flex-wrap gap-2">
         <Link href="/compare/annual" className="region-button">축제별 방문 자료</Link>
         <Link href="/existing/search?type=EV010100" className="region-button">문화관광축제 찾기</Link>
@@ -91,12 +91,12 @@ export function FestivalScale({ dataset, initialYear, initialSort, initialProvin
       </div>
       {ranked.rows.length > 0 ? <ol aria-label={`${year}년 ${scope} ${SCALE_SORTS[sort].label} 순위`} className="divide-y divide-ink/10">
         {shown.map(r => <Row key={r.id} row={r} sort={sort} width={share ? 1 : (sort === "total" ? r.periodTotal : r.dailyMean) / max} />)}
-      </ol> : <p className="rounded-xl bg-paper px-3 py-2 text-sm">{year}년에는 {scope} 축제 자료가 없어요. 다른 연도를 골라 보세요.</p>}
+      </ol> : <p className="rounded-xl bg-paper px-3 py-2 text-sm">{year}년에는 {scope} 축제 자료가 없어요. 다른 연도나 지역을 선택해 보세요.</p>}
       {ranked.rows.length > TOP && <button type="button" className="region-button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `상위 ${TOP}곳만 보기` : `${ranked.rows.length}곳 모두 보기`}</button>}
       {ranked.absent.length > 0 && <details className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
         <summary className="cursor-pointer font-bold">{year}년 자료 없음 {ranked.absent.length}곳</summary>
         <p className="mt-1 leading-6">{ranked.absent.map(a => a.name).join(", ")}</p>
-        <p className="mt-1 text-xs">그해 열리지 않았거나, 데이터랩에서 그해를 고를 수 없는 축제예요.</p>
+        <p className="mt-1 text-xs">그해 열리지 않았거나 데이터랩에서 해당 연도 자료를 제공하지 않는 축제예요.</p>
       </details>}
     </section>
   </div>;
@@ -144,12 +144,12 @@ function Row({ row: r, sort, width }: { row: ScaleRow; sort: ScaleSort; width: n
 function Criteria({ dataset }: { dataset: ScaleDataset }) {
   return <InfoDialog label="기준" title="방문 규모를 읽는 기준" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
     <ul className="list-disc space-y-2 pl-5">
-      <li>방문자는 축제가 열린 행정동에 머문 사람을 이동통신 자료로 추정한 수예요. 행사장 입장객이 아니에요.</li>
-      <li>일평균은 개최기간 방문자 합계를 개최일수로 나눈 값이에요. 기간이 긴 축제는 일평균이 낮게 보일 수 있어요.</li>
-      <li>현지인·외지인·외국인 구분과 수는 데이터랩 원문 그대로예요. 외국인 0명도 원문 값이에요.</li>
-      <li>‘외지인 중심’·‘현지인 중심’은 한쪽이 {PERCENT}% 이상일 때 이 화면에서 붙인 표시예요.</li>
-      <li>데이터랩에서 내려받은 문화관광축제 {dataset.festivals.length}곳만 비교해요. 축제마다 데이터랩에서 고를 수 있는 연도가 달라요. 2020·2021년 자료는 없어요.</li>
-      <li>지역은 축제가 열린 행정동이 속한 시도·시군구예요. 지역을 고르면 그 시도 축제끼리 순위를 매겨요.</li>
+      <li>방문자는 축제가 열린 행정동에 머문 사람을 이동통신 자료로 추정한 수예요. 실제 행사장 입장객 수와는 달라요.</li>
+      <li>일평균은 개최기간 방문자 합계를 개최일수로 나눈 값이에요. 개최기간이 긴 축제는 일평균이 낮게 보일 수 있어요.</li>
+      <li>현지인·외지인·외국인 구분과 수치는 데이터랩 원문 그대로이며, 외국인 0명도 원문에 표기된 값이에요.</li>
+      <li>‘외지인 중심’·‘현지인 중심’은 데이터랩 원문 항목이 아니라, 한쪽 비중이 {PERCENT}% 이상일 때 특성을 한눈에 보도록 이 서비스에서 분류한 표시예요.</li>
+      <li>데이터랩에서 내려받은 문화관광축제 {dataset.festivals.length}곳만 비교해요. 축제마다 데이터랩에서 제공하는 연도가 다르며, 2020·2021년 자료는 없어요.</li>
+      <li>지역은 축제가 열린 행정동이 속한 시도·시군구 기준이에요. 지역을 선택하면 해당 시도 안의 축제끼리 순위를 매겨요.</li>
     </ul>
     <p><a className="font-bold text-blue underline" href={dataset.officialUrl} target="_blank" rel="noreferrer">{dataset.title} ↗</a></p>
   </InfoDialog>;

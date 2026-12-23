@@ -42,8 +42,8 @@ export function ProposalReport({ revision: r, number, kind, generatedAt }: { rev
     <OptionComparison draft={d} />
     {kind === "business" && records}
     <BudgetComparison key={r.id} draft={d} readOnly />
-    <section className="space-y-4"><h3 className="text-2xl font-extrabold">당시 예산·재원·변경 이유</h3>{d.options.map(o => <div className="region-card" key={o.id}><BudgetReadOnly draft={d} option={o} report /></div>)}</section>
-    <section className="space-y-4"><h3 className="text-2xl font-extrabold">판단에 연결한 근거와 출처</h3><p className="text-sm text-muted">공개 자료 사본과 담당자의 해석을 구분합니다. 연결한 근거가 없으면 담당자 가정 단계입니다. 최신 자료를 자동 조회하지 않습니다.</p>
+    <section className="space-y-4"><h3 className="text-2xl font-extrabold">후보별 예산·재원과 변경 이유</h3>{d.options.map(o => <div className="region-card" key={o.id}><BudgetReadOnly draft={d} option={o} report /></div>)}</section>
+    <section className="space-y-4"><h3 className="text-2xl font-extrabold">판단에 연결한 근거와 출처</h3><p className="text-sm text-muted">보관 당시의 공개 자료 사본과 담당자의 판단 이유를 구분해 보여줍니다. 연결된 근거가 없는 항목은 담당자의 가정을 바탕으로 작성된 단계이며, 보관 이후의 최신 자료로 자동 갱신되지 않습니다.</p>
       {d.options.map(o => <div key={o.id} className="region-card space-y-3"><h4 className="font-extrabold">{o.name || "후보 이름 미정"}의 판단 근거</h4>{!o.links.length && <p className="text-sm">연결한 자료 없음 · 담당자 가정 단계</p>}{o.links.map(l => <p key={`${l.field}/${l.sourceKey}`} className="whitespace-pre-wrap text-sm leading-7"><strong>{FIELDS[l.field]} · {d.evidence.find(e => e.key === l.sourceKey)!.value.title}</strong><br />담당자 판단: {l.reason || "이유 미입력"}</p>)}</div>)}
       {!d.evidence.length && <p className="region-card">보관한 공공데이터 근거 없음 · 자료 확보 필요</p>}
       {d.evidence.map(e => <details key={e.key} className="region-card"><summary className="cursor-pointer font-bold">보관한 자료: {e.value.title}</summary><div className="mt-4"><EvidenceView key={r.id + e.key} source={e} readOnly /></div></details>)}
@@ -68,16 +68,16 @@ export function Proposal({ planning: p, change, save, edit }: { planning: Planni
   return <section className="space-y-6">
     <div className="no-print region-card space-y-4"><h2 className="text-2xl font-extrabold">기획안 보관과 출력</h2><p className="text-sm leading-7">후보·선택 이유·근거·예산·준비 기록을 같은 버전으로 보관합니다. 미정 항목은 미정으로 남습니다. 이 브라우저에만 저장되며 공식 제출은 별도로 진행하세요.</p>
       <Field label="측정 계획" multiline value={p.draft.measurementPlan ?? ""} onChange={measurementPlan => change({ ...p, version: Math.max(3, p.version) as Planning["version"], draft: { ...p.draft, measurementPlan } })} />
-      <p className="text-xs text-muted">측정할 지표·단위·기간·수집 방법·담당을 적으세요. 지역 방문 지표를 행사장 입장객으로 바꾸어 해석하지 않습니다.</p>
+      <p className="text-xs text-muted">성과를 확인할 지표·단위·기간·수집 방법·담당을 적어 주세요. 시군구 단위의 지역 방문 수치는 실제 행사장 입장객 수와 다르므로 행사장 입장객 수로 바꾸어 해석하지 마세요.</p>
       <Field label="기획안 보관 메모" value={note} onChange={setNote} />
       {!!blockers.length && <ul className="list-disc pl-5 text-sm text-coral" aria-label="기획안 보관 전 확인">{blockers.map(s => <li key={s}>{s}</li>)}</ul>}
       <div className="flex flex-wrap gap-2"><button className="region-primary" disabled={!!blockers.length} onClick={() => void keep()}>현재 초안을 기획안으로 보관</button><button className="region-button" onClick={edit}>후보·선택 이유 편집</button></div>
       <p className="text-xs text-muted">후보 두 개 이상과 우선 후보의 선택 이유가 필요합니다. 미완성 상태는 상단의 초안 저장을 이용하세요. 일반 보관본과 합쳐 최대 20개·5MB입니다.</p>
     </div>
     {error && <p role="alert" className="no-print region-card text-coral">{error}</p>}
-    {!revision ? <p className="region-card">아직 보관한 기획안이 없습니다. 초안을 작성한 뒤 기획안으로 보관하세요.</p> : <>
+    {!revision ? <p className="region-card">아직 보관한 기획안이 없습니다. 후보를 2개 이상 작성하고 우선 후보의 선택 이유를 적은 뒤, 위에서 '현재 초안을 기획안으로 보관'을 눌러 주세요.</p> : <>
       <div className="no-print region-card space-y-3"><div className="grid gap-3 sm:grid-cols-2"><Select label="출력할 기획안 버전" value={revision.id} onChange={id => { setSelected(id); setGeneratedAt(new Date().toISOString()); }}>{proposals.map((r, i) => <option key={r.id} value={r.id}>P{i + 1} · {r.draft.title} · {r.savedAt}</option>)}</Select><Select label="출력 자료 종류" value={kind} onChange={v => { setKind(v as Kind); setGeneratedAt(new Date().toISOString()); }} options={kinds} /></div>
-        <div className="flex flex-wrap gap-2"><button className="region-primary" onClick={() => window.print()}>이 버전 인쇄·PDF 저장</button><button className="region-button" onClick={() => void reopen()}>이 기획안에서 새 초안 작성</button></div><p className="text-xs text-muted">접어 둔 기록과 출처도 인쇄에 포함됩니다. 인쇄 창에서 PDF로 저장할 수 있습니다.</p>
+        <div className="flex flex-wrap gap-2"><button className="region-primary" onClick={() => window.print()}>이 버전 인쇄·PDF 저장</button><button className="region-button" onClick={() => void reopen()}>이 버전을 불러와 새 초안으로 편집</button></div><p className="text-xs text-muted">접어 둔 기록과 출처도 모두 펼쳐져 인쇄되며, 인쇄 창에서 PDF로 저장할 수 있습니다. 새 초안으로 불러와도 기존 기획안과 직전 초안은 보관본에 남습니다.</p>
       </div>
       <ProposalReport key={revision.id + kind} revision={revision} number={proposals.indexOf(revision) + 1} kind={kind} generatedAt={generatedAt} />
     </>}

@@ -15,10 +15,10 @@ try{
   const entryHtml=await(await page.request.get(`${base}/compare/annual`)).text();assert.ok(entryHtml.length<400_000,`entry page ${entryHtml.length} bytes`);assert.ok(!entryHtml.includes("체육공원"),"no destination ranking in the entry page");
   await page.goto(`${base}/compare/annual`);
   await visible(page.getByRole("heading",{name:"축제별 방문 자료",exact:true,level:1}));await visible(page.getByText("한국관광 데이터랩 · 문화관광축제 92곳",{exact:true}));
-  await visible(page.getByText("축제를 골라 해마다 방문, 축제 기간과 평소의 차이, 방문객 성·연령, 많이 찾은 곳을 봐요.",{exact:true}));
+  await visible(page.getByText("축제를 선택해 연도별 방문 흐름, 축제 기간과 평소의 차이, 방문객 성·연령, 많이 검색한 목적지를 살펴보세요.",{exact:true}));
   await visible(page.getByText("관광 자료 출처: ⓒ한국관광공사 (한국관광콘텐츠랩·한국관광 데이터랩)",{exact:true}));
   assert.equal(await page.locator("#festival-indicators").count(),0,"no profile before a festival is chosen");
-  await visible(page.getByText(/목록에서 축제를 고르면/));assert.equal(await page.getByRole("list",{name:"축제 목록"}).getByRole("button").count(),92);await visible(page.getByText("축제 92곳 · 가나다순",{exact:true}));
+  await visible(page.getByText(/목록에서 축제를 선택하면/));assert.equal(await page.getByRole("list",{name:"축제 목록"}).getByRole("button").count(),92);await visible(page.getByText("축제 92곳 · 가나다순",{exact:true}));
   const names=await page.getByRole("list",{name:"축제 목록"}).getByRole("button").evaluateAll(bs=>bs.map(b=>b.firstElementChild.textContent));assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b,"ko-KR")),"list in name order");
   const search=page.getByLabel("축제 이름·지역 찾기");
   // A place finds festivals whose names do not carry it (강경젓갈축제 is in 논산).
@@ -48,8 +48,8 @@ try{
   await indicators.getByRole("group",{name:"연도"}).getByRole("button",{name:"2018",exact:true}).click();await visible(indicators.getByRole("img",{name:/^2018년 축제기간과 평소/}));
   await indicators.getByRole("button",{name:"연도별 원문 값 보기"}).click();const yearTable=indicators.getByRole("region",{name:"서산해미읍성축제 연도별 주요 지표 표"});
   await visible(yearTable.getByRole("cell",{name:"0.663 / 0.419",exact:true}));await visible(yearTable.getByRole("columnheader",{name:"외부방문자 유입",exact:true}));
-  await indicators.getByRole("button",{name:"지표 기준"}).click();const criteria=page.getByRole("dialog",{name:"축제 기간과 평소 비교의 기준"});await visible(criteria);
-  await visible(criteria.getByText("평소는 축제 시작 전 4주와 끝난 뒤 4주예요.",{exact:true}));await visible(criteria.getByText(/다른 축제와 값의 크기를 견주지 말고/));
+  await indicators.getByRole("button",{name:"지표 기준"}).click();const criteria=page.getByRole("dialog",{name:"축제 기간과 평소 비교 기준"});await visible(criteria);
+  await visible(criteria.getByText("평소는 축제 시작 전 4주와 종료 후 4주를 뜻해요.",{exact:true}));await visible(criteria.getByText(/다른 축제와 값의 크기를 비교하지 말고/));
   assert.ok(decodeURIComponent(await criteria.getByRole("link",{name:"원문 CSV ↗"}).getAttribute("href")).endsWith("20260829165421_서산해미읍성축제_문화관광축제 주요 지표.csv"));
   await page.keyboard.press("Escape");await criteria.waitFor({state:"hidden"});assert.equal(await page.evaluate(()=>document.activeElement?.textContent),"지표 기준");
   const demographics=page.locator("section",{has:page.locator("#festival-demographics")});
@@ -68,7 +68,7 @@ try{
   await jump.getByRole("link",{name:"개최지 서산시 ↓"}).click();assert.equal(await page.evaluate(()=>document.activeElement?.id),"region-spending");
   const spending=page.locator("section",{has:page.locator("#region-spending")}),visitorsCard=page.locator("section",{has:page.locator("#region-visitors")});
   await visible(spending.getByRole("heading",{name:"서산시 관광 소비",level:3}));await visible(spending.getByText("같은 시도 목록 16곳 중 6위 · 2018~2025년 합계",{exact:true}));
-  await visible(spending.getByRole("img",{name:/서산시 해마다 관광 소비\. 2018년 .*2025년 3,343억 원$/}));
+  await visible(spending.getByRole("img",{name:/서산시 연도별 관광 소비\. 2018년 .*2025년 3,343억 원$/}));
   await visible(spending.getByRole("img",{name:/^서산시 업종별 관광 소비 비율\. 쇼핑업 34\.6%/}));
   await visible(visitorsCard.getByRole("heading",{name:"서산시 외지인 방문객",level:3}));
   await visible(visitorsCard.getByRole("img",{name:/^서산시 외지인 방문객 거주지\. 충청남도 태안군 12\.6%, 충청남도 당진시 10\.2%/}));
@@ -76,17 +76,17 @@ try{
   const dongs=visitorsCard.getByRole("region",{name:"서산시 읍면동별 방문·소비 비율 표"});
   assert.deepEqual((await dongs.locator("tbody tr").filter({has:page.getByRole("rowheader",{name:"해미면",exact:true})}).locator("th,td").allInnerTexts()).map(t=>t.trim()),["해미면","12.1","14.9"]);
   await visitorsCard.getByRole("button",{name:"기준"}).click();const vcrit=page.getByRole("dialog",{name:"외지인 방문객 자료의 기준"});await visible(vcrit);
-  await visible(vcrit.getByText(/한 사람이 여러 읍면동을 들르면 각각 세는 값/));await page.keyboard.press("Escape");await vcrit.waitFor({state:"hidden"});
+  await visible(vcrit.getByText(/한 사람이 여러 읍면동을 들르면 각각 집계되므로/));await page.keyboard.press("Escape");await vcrit.waitFor({state:"hidden"});
   // Year detail is reachable without hover; raw foreign 0 is not asserted as absence
   await page.getByRole("group",{name:"연도별 상세 보기"}).getByRole("button",{name:"2018",exact:true}).click();
-  await visible(page.getByText("2018년 개최기간",{exact:true}));await visible(page.getByText("외국인 수는 원문 기준입니다.",{exact:true}));
+  await visible(page.getByText("2018년 개최기간",{exact:true}));await visible(page.getByText("외국인 0명도 데이터랩 원문에 표기된 값이에요.",{exact:true}));
   // Metric toggle and URL restoration
   await page.getByRole("button",{name:"기간 합계",exact:true}).click();assert.equal(new URL(page.url()).searchParams.get("metric"),"total");
   await visible(page.getByRole("img",{name:/개최기간 합계 방문자 그래프/}));
   await page.reload();await visible(page.getByRole("heading",{name:"서산해미읍성축제",level:2}));assert.equal(await page.getByRole("button",{name:"기간 합계",exact:true}).getAttribute("aria-pressed"),"true");
   // Raw disclosure keeps source strings and the header typo
   await page.getByText("원문 표 보기",{exact:true}).click();const raw=page.getByRole("region",{name:"서산해미읍성축제 원문 표"});await visible(raw);
-  await visible(page.getByText("전년도는 직전에 자료가 있는 연도를 가리킬 수 있습니다.",{exact:true}));
+  await visible(page.getByText("원문 표의 ‘전년도’는 바로 앞 해가 아니라 직전에 자료가 있는 연도를 뜻할 수 있어요.",{exact:true}));
   await visible(raw.getByRole("columnheader",{name:"축체기간(일)",exact:true}));await visible(raw.getByRole("cell",{name:"N/A",exact:true}));await visible(raw.getByRole("cell",{name:"39400.0",exact:true}));
   await raw.focus();await page.keyboard.press("ArrowRight");
   await page.getByText("출처와 기준",{exact:true}).click();
@@ -105,22 +105,22 @@ try{
   await visible(page.getByRole("heading",{name:"달서구 외지인 방문객",level:3}));await visible(page.getByText("2025년 5,710만 명 · 전년보다 +3.5%",{exact:true}));
   assert.deepEqual((await page.getByRole("navigation",{name:"이 축제의 다른 자료"}).getByRole("link").allInnerTexts()).map(t=>t.trim()).at(-1),"개최지 달서구 ↓");assert.equal(await page.getByText(/같은 시도 목록/).count(),0);
   await search.fill("부평");await page.getByRole("button",{name:/부평풍물대축제/}).click();await visible(page.getByRole("heading",{name:"부평구 관광 소비",level:3}));
-  await visible(page.getByText("이 지역은 외지인 방문객의 거주지·읍면동 자료가 아직 없어요.",{exact:true}));
+  await visible(page.getByText("이 지역은 외지인 방문객의 거주지·읍면동별 자료가 아직 없어요. 함께 표시된 관광 소비 자료를 참고해 주세요.",{exact:true}));
   await search.fill("영암");await page.getByRole("button",{name:/영암왕인문화축제/}).click();await visible(page.getByRole("heading",{name:"영암군 관광 소비",level:3}));
   // All-zero indicator years are withheld: no 2022 button, a plain "no value" row in the year table
   const yeongam=page.locator("section",{has:page.locator("#festival-indicators")});
   assert.deepEqual((await yeongam.getByRole("group",{name:"연도"}).getByRole("button").allInnerTexts()).map(t=>t.trim()),["2018","2019","2023","2024"]);
   await yeongam.getByRole("button",{name:"연도별 원문 값 보기"}).click();
-  await visible(yeongam.getByRole("region",{name:"영암왕인문화축제 연도별 주요 지표 표"}).getByRole("cell",{name:"값 없음(그해 방문 측정 없음)",exact:true}));
+  await visible(yeongam.getByRole("region",{name:"영암왕인문화축제 연도별 주요 지표 표"}).getByRole("cell",{name:"값 없음(방문 측정 자료 없음)",exact:true}));
   // A source value above that year's maximum withholds the whole year and says so.
   await search.fill("댄싱");await page.getByRole("button",{name:/원주다이내믹댄싱카니발/}).click();await visible(page.getByRole("heading",{name:"원주다이내믹댄싱카니발",level:2}));
   const wonju=page.locator("section",{has:page.locator("#festival-indicators")});
   assert.deepEqual((await wonju.getByRole("group",{name:"연도"}).getByRole("button").allInnerTexts()).map(t=>t.trim()),["2018","2019","2022"]);
-  await wonju.getByRole("button",{name:"연도별 원문 값 보기"}).click();await visible(wonju.getByRole("cell",{name:"값 없음(원문 값이 최댓값을 넘음)",exact:true}));
-  await wonju.getByRole("button",{name:"지표 기준"}).click();const wcrit=page.getByRole("dialog",{name:"축제 기간과 평소 비교의 기준"});await visible(wcrit.getByText("2023년은 원문 값 일부가 그해 최댓값(1)을 넘어 기준과 맞지 않아 비교에서 뺐어요.",{exact:true}));await page.keyboard.press("Escape");await wcrit.waitFor({state:"hidden"});
+  await wonju.getByRole("button",{name:"연도별 원문 값 보기"}).click();await visible(wonju.getByRole("cell",{name:"값 없음(원문 값이 기준 최댓값 초과)",exact:true}));
+  await wonju.getByRole("button",{name:"지표 기준"}).click();const wcrit=page.getByRole("dialog",{name:"축제 기간과 평소 비교 기준"});await visible(wcrit.getByText("2023년은 일부 원문 값이 기준 최댓값(1)을 넘어 비교에서 제외했어요.",{exact:true}));await page.keyboard.press("Escape");await wcrit.waitFor({state:"hidden"});
   // No destination ranking in the official download: the card says so instead of showing nothing or zeros.
   await search.fill("세종");await page.getByRole("button",{name:/^세종축제/}).click();await visible(page.getByRole("heading",{name:"세종축제",level:2}));await visible(page.getByText("세종 · 개최기간 합계 방문자 · 단위 명",{exact:true}));
-  const sejongDest=page.locator("section",{has:page.locator("#festival-destinations")});await visible(sejongDest.getByText(/한국관광 데이터랩이 이 축제의 목적지 검색순위를 제공하지 않아요/));
+  const sejongDest=page.locator("section",{has:page.locator("#festival-destinations")});await visible(sejongDest.getByText(/한국관광 데이터랩에서 이 축제의 목적지 검색순위를 제공하지 않아요/));
   assert.equal(await sejongDest.getByRole("listitem").count(),0);assert.equal(await sejongDest.getByRole("link",{name:"원문 CSV ↗"}).count(),0);
   // Owner-download festivals held in a downloaded region get its cards like the first ones.
   await search.fill("효석");await page.getByRole("button",{name:/평창효석문화제/}).click();await visible(page.getByRole("heading",{name:"평창군 관광 소비",level:3}));
@@ -138,10 +138,10 @@ try{
   const nonsanDest=page.locator("section",{has:page.locator("#festival-destinations")});assert.equal(await nonsanDest.getByRole("list",{name:"외지인 목적지 검색순위"}).getByRole("listitem").count(),1);await visible(nonsanDest.getByText("부창동 · 2024~2025년 축제기간 합산 · 음식점·숙박 제외",{exact:true}));
   // 논산 was downloaded with yearly totals only: spending (local and outside) and yearly outside visitors
   const nonsanSpending=page.locator("section",{has:page.locator("#region-spending")});await visible(nonsanSpending.getByRole("heading",{name:"논산시 관광 소비",level:3}));
-  await visible(nonsanSpending.getByText("2020~2025년 합계 중 외지인 98.5% · 현지인 1.5%",{exact:true}));await visible(nonsanSpending.getByRole("img",{name:/^논산시 해마다 관광 소비\. 2020년 2,203억 원/}));
-  await nonsanSpending.getByRole("button",{name:"해마다·업종 표 보기"}).click();assert.deepEqual((await nonsanSpending.getByRole("region",{name:"논산시 해마다 관광 소비 표"}).locator("tbody tr").first().locator("th,td").allInnerTexts()).map(t=>t.trim()),["2020","220,333,977","3,678,222","216,655,756"]);
+  await visible(nonsanSpending.getByText("2020~2025년 합계 중 외지인 98.5% · 현지인 1.5%",{exact:true}));await visible(nonsanSpending.getByRole("img",{name:/^논산시 연도별 관광 소비\. 2020년 2,203억 원/}));
+  await nonsanSpending.getByRole("button",{name:"연도별·업종별 표 보기"}).click();assert.deepEqual((await nonsanSpending.getByRole("region",{name:"논산시 연도별 관광 소비 표"}).locator("tbody tr").first().locator("th,td").allInnerTexts()).map(t=>t.trim()),["2020","220,333,977","3,678,222","216,655,756"]);
   const nonsanVisitors=page.locator("section",{has:page.locator("#region-visitors")});await visible(nonsanVisitors.getByText("2025년 1,745만 명 · 전년보다 +2.9%",{exact:true}));
-  await nonsanVisitors.getByRole("button",{name:"기준"}).click();const ncrit=page.getByRole("dialog",{name:"외지인 방문객 자료의 기준"});await visible(ncrit.getByText(/날마다 외지인\)를 한 해 동안 더한 값과 같은 지표/));await page.keyboard.press("Escape");await ncrit.waitFor({state:"hidden"});
+  await nonsanVisitors.getByRole("button",{name:"기준"}).click();const ncrit=page.getByRole("dialog",{name:"외지인 방문객 자료의 기준"});await visible(ncrit.getByText(/일별 외지인\)를 한 해 동안 더한 값과 같은 지표/));await page.keyboard.press("Escape");await ncrit.waitFor({state:"hidden"});
   await page.getByText("출처와 기준",{exact:true}).click();
   assert.ok(decodeURIComponent(await page.getByRole("link",{name:"원문 CSV 보기 ↗"}).getAttribute("href")).startsWith("https://github.com/gitvssh/fest-compass/blob/main/docs/research/imported/datalab-festivals-2026-10/original/data/20261004234455_문화관광축제_2024-2025_데이터랩_다운로드/"));
   assert.equal((await page.locator("dt",{hasText:"내려받은 날"}).locator("xpath=following-sibling::dd[1]").innerText()).trim(),"2026-10-04");
@@ -150,7 +150,7 @@ try{
   // 390px: no page overflow; wide raw table scrolls inside its own region
   await page.setViewportSize({width:390,height:844});await page.goto(`${base}/compare/annual?festival=seosan-haemieupseong`);await visible(page.getByRole("heading",{name:"서산해미읍성축제",level:2}));
   await page.getByText("원문 표 보기",{exact:true}).click();await page.getByText("출처와 기준",{exact:true}).click();
-  await page.getByRole("button",{name:"연도별 원문 값 보기"}).click();await page.getByRole("button",{name:"성·연령 비율 표 보기"}).click();await page.getByRole("button",{name:"16곳 모두 보기"}).click();
+  await page.getByRole("button",{name:"연도별 원문 값 보기"}).click();await page.getByRole("button",{name:"성·연령별 비율 표 보기"}).click();await page.getByRole("button",{name:"16곳 모두 보기"}).click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   const yearBox=page.getByRole("region",{name:"서산해미읍성축제 연도별 주요 지표 표"});assert.ok(await yearBox.evaluate(e=>e.scrollWidth>e.clientWidth),"year table scrolls inside its own region");
   const rawBox=page.getByRole("region",{name:"서산해미읍성축제 원문 표"});assert.ok(await rawBox.evaluate(e=>e.scrollWidth>e.clientWidth));

@@ -115,12 +115,12 @@ export function ExistingShell({ id, children }: { id: string; children: ReactNod
           <button type="button" className="region-button" onClick={lookup.retry}>다시 불러오기</button>
         </p>}
         {block && isStale(block) && !lookup.failure && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
-          새 등록 정보를 불러오지 못했어요. {timeLabel(block.collectedAt ?? lookup.data?.retrievedAt ?? null)}에 확인한 정보예요.
+          최신 등록 정보를 불러오지 못해 {timeLabel(block.collectedAt ?? lookup.data?.retrievedAt ?? null)}에 확인한 정보를 보여드려요.
           <button type="button" className="region-button" onClick={lookup.retry}>다시 불러오기</button>
         </p>}
       </header>
       {confirmedAbsent ? <section className="region-card space-y-3">
-        <p className="text-sm">주소의 축제를 등록 정보에서 찾지 못했어요. 축제 이름이나 지역으로 다시 찾아 주세요.</p>
+        <p className="text-sm">열어 보신 링크의 축제를 등록 정보에서 찾지 못했어요. 축제 이름이나 지역으로 다시 찾아 주세요.</p>
         <Link href={searchHref} className="region-primary">다른 축제 찾기</Link>
       </section> : <>
         <TaskTabs label="축제 탐색 메뉴" journey="existing" current={view} hrefs={hrefs} onSelect={select} />
@@ -139,7 +139,7 @@ export function FestivalPending() {
   if (notFound) return null;
   if (lookup.loading && !lookup.failure) return <p role="status" className="text-sm text-muted">축제 정보를 확인하고 있어요…</p>;
   return <div className="region-card flex flex-wrap items-center gap-2 text-sm">
-    <p>축제 정보를 확인하면 이 내용을 보여드려요.</p>
+    <p>축제 정보를 불러오지 못해 내용을 표시할 수 없어요. 다시 불러오거나 다른 축제를 찾아 주세요.</p>
     <button type="button" className="region-button" onClick={lookup.retry}>축제 정보 다시 불러오기</button>
     <Link className="region-button" href={`/existing/search${shared.search ? `?${shared.search}` : ""}`}>다른 축제 찾기</Link>
   </div>;

@@ -51,7 +51,7 @@ try {
   passed.push("same-version-business-and-preparation-pdf", "closed-records-and-sources-print-and-restore", "real-source-d0-and-query-preserved");
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.screenshot({ path: "output/playwright/proposal-mobile.png", fullPage: true }); passed.push("390px-no-page-overflow"); await page.setViewportSize({ width: 1440, height: 1000 });
-  await btn("이 기획안에서 새 초안 작성").click(); await visible(page.getByText(/보관된 기획안을 새 초안으로/));
+  await btn("이 버전을 불러와 새 초안으로 편집").click(); await visible(page.getByText(/보관된 기획안을 새 초안으로/));
   await f("제약·미확인 사항").fill("P2 검수 기록: 장소 담당 부서 재확인 예정"); await btn("예산·준비 규모").click(); await page.locator("summary").filter({ hasText: /^지출 1 ·/ }).click(); await f("수량").fill("3");
   await btn("기획안 보관·출력").click(); await f("기획안 보관 메모").fill("P2 · 프로그램 1회 추가"); await btn("현재 초안을 기획안으로 보관").click(); await visible(page.getByText(/기획안을 새 버전으로 보관했습니다/));
   p = await data(); const p2 = p.revisions.at(-1); assert.equal(p2.draft.options[0].budget.lines[0].quantity, "3"); assert.equal(JSON.stringify(p.revisions.find(r => r.id === p1.id)), p1raw);
@@ -62,7 +62,7 @@ try {
   assert.equal(await report().getByLabel("그래프 날짜 기준").filter({ visible: true }).count(), 0); assert.equal(await report().getByLabel("선택 시작", { exact: true }).filter({ visible: true }).count(), 0);
   assert.ok(await report().getByRole("img").count() > 0); passed.push("archived-chart-selection-is-read-only");
   await page.screenshot({ path: "output/playwright/proposal-evidence.png", fullPage: true });
-  const pending = page.waitForEvent("download"); await btn("기획 입력 파일 보관").click(); const raw = readFileSync(await (await pending).path(), "utf8");
+  const pending = page.waitForEvent("download"); await btn("입력 내용 파일로 내려받기").click(); const raw = readFileSync(await (await pending).path(), "utf8");
   await importFile(JSON.parse(raw)); assert.equal(JSON.stringify((await data()).revisions.find(r => r.id === p1.id)), p1raw); passed.push("v3-file-roundtrip-keeps-proposals");
   writeFileSync("output/playwright/proposal-sample.json", JSON.stringify(await data(), null, 2));
   await btn("기획안 보관·출력").click(); await f("출력할 기획안 버전").selectOption(p1.id);

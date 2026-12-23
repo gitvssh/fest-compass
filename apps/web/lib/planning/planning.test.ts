@@ -33,7 +33,7 @@ test("이미 연결한 관광자료의 장소 적용은 원래 이유를 유지�
   assert.equal(p.draft.options[0].links.length, 1); assert.equal(p.draft.options[0].links[0].reason, "원래 판단");
   assert.throws(() => applyVenueEvidence(p.draft, id, s, ""), /같은 장소/);
   p.draft.options[0].venue = "다른 입력"; const old = JSON.stringify(p.draft); s.value.note = "변조";
-  assert.throws(() => applyVenueEvidence(p.draft, id, s, ""), /식별자의 내용/); assert.equal(JSON.stringify(p.draft), old);
+  assert.throws(() => applyVenueEvidence(p.draft, id, s, ""), /같은 근거 자료와 내용이 다릅니다/); assert.equal(JSON.stringify(p.draft), old);
 });
 test("주소 결측은 이름만 쓰고 행사·비교·선택 누락·초과 길이는 장소 입력에 쓰지 않는다", async () => {
   const s = await venueSource(""); assert.equal(venueResource(s)?.venue, "검증용 관광지");
@@ -99,8 +99,8 @@ test("참조 추가는 완료/외부 확인이 아니며 해당 없음에는 이
 test("자기 참조·순환·다른 후보의 과제 참조를 거부하고 선행 미완료 시 예외 이유를 요구한다", () => {
   const p = fixture(), o = p.draft.options[0], a = newTask(o), b = newTask(o); o.tasks = [a, b];
   a.dependsOn = [a.id]; assert.throws(() => validatePlanning(p), /다른 과제/);
-  a.dependsOn = [b.id]; b.dependsOn = [a.id]; assert.throws(() => validatePlanning(p), /순환/);
-  b.dependsOn = []; a.progress = "doing"; assert.throws(() => validatePlanning(p), /예외 진행/); a.exceptionReason = "동시 준비가 가능하다고 담당자가 판단"; validatePlanning(p);
+  a.dependsOn = [b.id]; b.dependsOn = [a.id]; assert.throws(() => validatePlanning(p), /서로 맞물려/);
+  b.dependsOn = []; a.progress = "doing"; assert.throws(() => validatePlanning(p), /예외 사유/); a.exceptionReason = "동시 준비가 가능하다고 담당자가 판단"; validatePlanning(p);
   a.dependsOn = [uid()]; assert.throws(() => validatePlanning(p), /다른 과제/);
 });
 test("후보 복사는 근거를 유지하고 선택·확인·기한·진행을 새 초안 상태로 초기화한다", async () => {

@@ -219,7 +219,7 @@ async function existingFestival({ page }) {
   const table = host(page).getByRole("table", { name: "개최기간 방문 합계(명, 추정)" });
   assert.deepEqual((await rowCells(table, editionText(2025, 5))).slice(1), ["16,688", "127,842", "126", "144,656", "28,931.2"]);
   assert.deepEqual((await rowCells(table, editionText(2024, 4))).slice(1), ["14,949", "93,573", "187", "108,709", n1(27177.25)]);
-  await keyboardDialog(page, host(page).getByRole("button", { name: "방문 구성 출처 보기", exact: true }), "방문 구성 출처와 계산", "내려받은 날 2026-08-29");
+  await keyboardDialog(page, host(page).getByRole("button", { name: "방문 구성 출처·계산 보기", exact: true }), "방문 구성 출처와 계산", "내려받은 날 2026-08-29");
   assert.equal(await host(page).getByRole("link", { name: "모든 개최연도 보기", exact: true }).getAttribute("href"), "/compare/annual?festival=imsil-n-cheese");
   assert.doesNotMatch(await page.locator("main").innerText(), UNCONFIRMED, "no unconfirmed residence data");
   passed.push("festival-2025-2024-counts-daily-share-scale", "festival-table-source-keyboard-close");
@@ -276,7 +276,7 @@ async function existingFestival({ page }) {
   body = served(page, "existing/history");
   await page.goto(visitsPath("archive:nonsan-strawberry", "?editions=nonsan-strawberry-2023"));
   assert.equal((await body).hostVisits, null, "2023 is outside the DataLab years");
-  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 추이", exact: true }));
+  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 흐름", exact: true }));
   await flush(page);
   assert.equal(await host(page).count(), 0);
   passed.push("nonsan-2024-2025-host-composition", "nonsan-2023-omitted");
@@ -284,10 +284,10 @@ async function existingFestival({ page }) {
   body = served(page, "existing/history");
   await page.goto(visitsPath("archive:baekje-gongju"));
   assert.equal((await body).hostVisits, null, "archive:baekje-gongju: no host composition without a reviewed mapping");
-  await visible(page.getByRole("heading", { level: 2, name: "공주시 외지인 방문 추이", exact: true }));
+  await visible(page.getByRole("heading", { level: 2, name: "공주시 외지인 방문 흐름", exact: true }));
   await flush(page);
   assert.equal(await host(page).count(), 0, "archive:baekje-gongju: section omitted");
-  assert.equal(await page.getByRole("button", { name: "방문 구성 출처 보기" }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "방문 구성 출처·계산 보기" }).count(), 0);
   passed.push("unmapped-gongju-omitted");
 }
 
@@ -318,7 +318,7 @@ async function newFestival({ page }) {
   assert.doesNotMatch(await page.getByText(/^전북특별자치도 임실군 전체 외지인 방문 · /).innerText(), /명\/일/, "screen intro carries no single unit");
   const chartName = await annualSection(page).getByRole("img").getAttribute("aria-label");
   for (const y of ANNUAL_YEARS) assert.ok(chartName.includes(`${y}년 ${n0(ANNUAL[y].outside)}명`), `chart names ${y}`);
-  await visible(annualSection(page).getByText(`파란 막대 ${defaultYear}년: 위 월별 그래프 연도`, { exact: true }));
+  await visible(annualSection(page).getByText(`파란 막대(${defaultYear}년)는 위 월별 그래프에서 보고 있는 연도예요.`, { exact: true }));
   assert.deepEqual((await yearGroup(page).getByRole("button").allInnerTexts()).sort(), ["2023년", "2024년", "2025년"], "buttons only for years with complete daily data");
   assert.deepEqual(await pressed(yearGroup(page)), [`${defaultYear}년`]);
 
@@ -327,7 +327,7 @@ async function newFestival({ page }) {
   await visible(table.getByRole("columnheader", { name: "내국인 전체", exact: true }));
   for (const y of ANNUAL_YEARS) assert.deepEqual(await rowCells(table, String(y)), [String(y), n0(ANNUAL[y].outside), n0(ANNUAL[y].local), n0(ANNUAL[y].total)], `table ${y}`);
   assert.deepEqual(await rowCells(table, "2024"), ["2024", "8,875,772", "4,046,486", "12,922,259"]);
-  await keyboardDialog(page, annualSection(page).getByRole("button", { name: "연간 추세 출처 보기", exact: true }), "연도별 방문 합계 출처", "내려받은 날 2026-08-30");
+  await keyboardDialog(page, annualSection(page).getByRole("button", { name: "연도별 합계 출처 보기", exact: true }), "연도별 방문 합계 출처", "내려받은 날 2026-08-30");
   await residenceOnlyInRegionCard(page);
   passed.push("annual-2018-2025-source-values-total-kept-table-source");
 
@@ -352,7 +352,7 @@ async function newFestival({ page }) {
     await visible(monthly(page, y));
     assert.equal(new URL(page.url()).searchParams.get("year"), String(y));
     assert.deepEqual(await pressed(monthGroup()), [], `${y}: chosen month reset`);
-    await visible(annualSection(page).getByText(`파란 막대 ${y}년: 위 월별 그래프 연도`, { exact: true }));
+    await visible(annualSection(page).getByText(`파란 막대(${y}년)는 위 월별 그래프에서 보고 있는 연도예요.`, { exact: true }));
   }
   passed.push("annual-buttons-2023-2025-apply-year-reset-month-focus-after-answer");
 
@@ -363,7 +363,7 @@ async function newFestival({ page }) {
   await visible(page.getByText("2019년 월·요일별 방문 자료가 없어요.", { exact: true }));
   await visible(annualSection(page));
   assert.equal(await page.getByRole("heading", { name: /월별 일평균$/ }).count(), 0);
-  assert.equal(await page.getByText(/월별 그래프 연도/).count(), 0, "2019 is not labelled as the viewed graph");
+  assert.equal(await page.getByText(/월별 그래프에서 보고 있는 연도/).count(), 0, "2019 is not labelled as the viewed graph");
   assert.deepEqual(await pressed(yearGroup(page)), []);
   await yearButton(page, 2025).click();
   await waitFocusId(page, "new-monthly-heading");
@@ -393,7 +393,7 @@ async function newFestival({ page }) {
   assert.deepEqual(await nonsanAnnual.getByRole("table").locator("thead th").allInnerTexts(), ["연도", "외지인"], "outside-only district: no local or domestic columns");
   assert.notEqual(await focusedId(page), "new-monthly-heading", "late answer does not move focus");
   // With yearly totals on the page the intro names no single unit, as for 임실 (each block states its own).
-  assert.equal(await page.getByText(/^충청남도 논산시 전체 외지인 방문 · /).innerText(), "충청남도 논산시 전체 외지인 방문 · 통신 기반 추정 · 지난 관측값");
+  assert.equal(await page.getByText(/^충청남도 논산시 전체 외지인 방문 · /).innerText(), "충청남도 논산시 전체 외지인 방문 · 통신 기반 추정 · 과거 방문 기록");
   passed.push("region-change-and-late-year-answer-isolated", "nonsan-outside-only-annual");
   return annual;
 }

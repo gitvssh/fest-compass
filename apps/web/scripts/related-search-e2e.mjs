@@ -175,7 +175,7 @@ const queryBox = dialog => dialog.getByLabel("검색어", { exact: true });
 const topicGroup = dialog => dialog.getByRole("group", { name: "찾을 내용", exact: true });
 const yearGroup = dialog => dialog.getByRole("group", { name: "연도", exact: true });
 const searchLink = dialog => dialog.getByRole("link", { name: "DuckDuckGo에서 검색", exact: true });
-const resetButton = dialog => dialog.getByRole("button", { name: "기본 검색어로", exact: true });
+const resetButton = dialog => dialog.getByRole("button", { name: "기본 검색어로 되돌리기", exact: true });
 const closeButton = dialog => dialog.getByRole("button", { name: "닫기", exact: true });
 const EMPTY_TEXT = "검색어를 입력해 주세요.", NOTE_TEXT = "새 탭에서 검색 결과가 열려요.";
 
@@ -443,8 +443,8 @@ async function otherViews({ page }) {
   await closeWith(page, s, "Escape", "visits 2023");
   await existingMenu(page, "개최 시기").click();
   await waitFocusId(page, "timing-heading");
-  await page.getByLabel("관측연도").selectOption("2024");
-  await page.getByRole("button", { name: "연도 보기", exact: true }).click();
+  await page.getByLabel("조회 연도").selectOption("2024");
+  await page.getByRole("button", { name: "이 연도 보기", exact: true }).click();
   await waitParam(page, "year", "2024");
   await page.getByLabel("시작일").fill("2025-03-27");
   await page.getByLabel("종료일").fill("2025-03-30");

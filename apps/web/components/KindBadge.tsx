@@ -6,7 +6,7 @@ const STYLES = {
 } as const;
 
 const LABELS = {
-  observation: "API 관측값",
+  observation: "공공데이터 조회값",
   assumption: "사용자 가정",
   calculated: "계산값",
   measured: "현장 실측값",

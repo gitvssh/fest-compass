@@ -207,18 +207,18 @@ export function FestivalSearch() {
         {list.length - unchecked > 0 && <MarkFilter list={list} chosen={applied.marks} unchecked={unchecked} onToggle={toggleMark} />}
         {visible.length > 0 && <ul aria-label="찾은 축제" className="grid gap-2 sm:grid-cols-2">{visible.map(r => <li key={r.id}><ResultCard result={r} chosenType={applied.type} /></li>)}</ul>}
         {list.length > 0 && filtered.length === 0 && <div className="region-card flex flex-wrap items-center gap-3 text-sm">
-          <p>{markLabel} 표시가 있는 축제가 이 목록에는 없어요.</p>
-          <button type="button" className="region-button" onClick={() => writeAddress(addressQuery({ ...applied, marks: [] }))}>거르기 지우기</button>
+          <p>현재 목록에는 {markLabel} 조건에 맞는 축제가 없어요.</p>
+          <button type="button" className="region-button" onClick={() => writeAddress(addressQuery({ ...applied, marks: [] }))}>선택 조건 해제</button>
         </div>}
         {visible.length < filtered.length && <button type="button" className="region-button" onClick={() => setReveal({ query: pageAddress, limit: limit + REVEAL_STEP })}>축제 더 보기 ({filtered.length - visible.length}건 남음)</button>}
         <CurrentSource block={data.current} shown={more.items.length} keyword={applied.q} regionLabel={regionLabel} typeLabel={typeLabel} />
         {more.restarted && <p role="status" className="text-sm text-muted">등록 목록이 바뀌어 처음부터 다시 불러왔어요.</p>}
         {more.next && <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="region-button" disabled={more.loading} onClick={() => void more.loadMore()}>{more.loading ? "다음 목록을 불러오고 있어요…" : "축제 더 보기"}</button>
-          {more.failed && <p role="alert" className="text-sm text-red-800">다음 목록을 불러오지 못했어요. 다시 눌러 주세요.</p>}
+          <button type="button" className="region-button" disabled={more.loading} onClick={() => void more.loadMore()}>{more.loading ? "등록 축제를 더 불러오고 있어요…" : "등록 축제 더 불러오기"}</button>
+          {more.failed && <p role="alert" className="text-sm text-red-800">등록 축제를 더 불러오지 못했어요. 다시 시도해 주세요.</p>}
         </div>}
         {list.length === 0 && data.archive.status !== "unavailable" && data.current.status !== "unavailable" && <div className="region-card space-y-2 text-sm">
-          <p>검색어·지역·유형을 바꿔 다시 찾아보세요.</p>
+          <p>조건에 맞는 축제를 찾지 못했어요. 검색어·지역·유형을 바꿔 다시 찾아보세요.</p>
           <Link className="region-button" href={applied.district ? `/regions?${new URLSearchParams({ province: applied.province, district: applied.district, start: `${koreaToday().slice(0, 4)}-01-01`, end: `${koreaToday().slice(0, 4)}-12-31`, kind: "12" })}` : "/regions"}>지역 관광정보 살펴보기</Link>
         </div>}
       </>}
@@ -238,14 +238,14 @@ function TypeChip({ icon: Icon, label, hint = null, pressed, onClick }: { icon: 
 function MarkFilter({ list, chosen, unchecked, onToggle }: { list: Result[]; chosen: MarkKind[]; unchecked: number; onToggle: (kind: MarkKind) => void }) {
   const id = useId();
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-paper px-3 py-2.5">
-    <p id={id} className="text-sm font-bold">소개 글로 거르기</p>
+    <p id={id} className="text-sm font-bold">소개 글 내용으로 추리기</p>
     <div role="group" aria-labelledby={id} className="flex flex-wrap gap-2">
       {MARK_KINDS.map(m => { const Icon = MARK_ICONS[m.kind], count = list.filter(r => hasMarks(r.current?.marks, [m.kind])).length;
         return <button key={m.kind} type="button" aria-pressed={chosen.includes(m.kind)} onClick={() => onToggle(m.kind)} className="region-button rounded-full px-3">
           <Icon aria-hidden="true" size={16} strokeWidth={2.25} />{m.label}<span className="text-xs font-semibold tabular-nums opacity-70">{count}</span>
         </button>; })}
     </div>
-    {unchecked > 0 && <p className="text-xs text-muted">{chosen.length ? `소개 글을 아직 확인하지 못한 ${unchecked}건은 빠져요` : `소개 글 확인 전 ${unchecked}건`}</p>}
+    {unchecked > 0 && <p className="text-xs text-muted">{chosen.length ? `소개 글이 아직 확인되지 않은 ${unchecked}건은 결과에서 제외돼요` : `소개 글 미확인 ${unchecked}건`}</p>}
   </div>;
 }
 
@@ -256,7 +256,7 @@ function ResultCard({ result: { id, current, archive }, chosenType }: { result: 
     {current?.type !== chosenType && <TypeBadge code={current?.type} className="mb-1.5" />}
     <span className="block font-extrabold">{f.name}</span>
     <span className="mt-1 block text-sm text-muted">{f.region.name}</span>
-    {current && <span className="mt-1 block text-sm">{current.datesVerified && current.start ? `등록 일정 ${periodLabel(current.start, current.end)}` : "등록 일정은 축제를 열면 확인해요"}</span>}
+    {current && <span className="mt-1 block text-sm">{current.datesVerified && current.start ? `등록 일정 ${periodLabel(current.start, current.end)}` : "상세 화면에서 등록 일정을 확인해요"}</span>}
     <MarkBadges marks={current?.marks} className="mt-1.5" />
     {archive && <span className="mt-1 block text-sm">{pastYears(archive)}</span>}
     {current?.address && <span className="mt-1 block break-words text-xs text-muted">{current.address}</span>}
@@ -272,8 +272,8 @@ function SourceNotes({ archive, block, onRetry, searched, regionChosen }: {
     {archive.status === "unavailable" && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-coral-soft p-3 text-sm">지난 개최 기록이 있는 축제를 불러오지 못했어요.{retry}</p>}
     {isStale(archive) && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">지난 개최 기록을 새로 불러오지 못해 먼저 불러온 목록을 보여드려요.{retry}</p>}
     {block.status === "unavailable" && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-coral-soft p-3 text-sm">현재 등록된 축제를 불러오지 못했어요.{retry}</p>}
-    {isStale(block) && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">새 등록 정보를 불러오지 못했어요. {timeLabel(block.collectedAt)} 기준 목록이에요.{retry}</p>}
-    {block.status === "not-requested" && <p className="text-sm text-muted">{!searched ? "축제 이름·지역·유형으로 찾으면 현재 등록된 축제도 함께 보여드려요." : regionChosen ? "현재 등록된 축제·행사는 이 조건으로 찾지 않았어요." : "지역을 고르면 그 지역에 현재 등록된 축제·행사도 함께 찾아요."}</p>}
+    {isStale(block) && <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">최신 등록 정보를 불러오지 못해 {timeLabel(block.collectedAt)} 기준 목록을 보여드려요.{retry}</p>}
+    {block.status === "not-requested" && <p className="text-sm text-muted">{!searched ? "축제 이름·지역·유형으로 찾으면 현재 등록된 축제도 함께 보여드려요." : regionChosen ? "이 조건에서는 지난 개최 기록이 있는 축제만 보여드리고, 현재 등록된 축제·행사는 함께 조회하지 않아요." : "지역을 고르면 그 지역에 현재 등록된 축제·행사도 함께 찾아요."}</p>}
   </>;
 }
 
@@ -284,11 +284,11 @@ function CurrentSource({ block, shown, keyword, regionLabel, typeLabel }: { bloc
   const how = block.mode === "keyword" ? `${among}‘${keyword}’ 이름으로 ${regionLabel ? `${regionLabel} 안에서` : "전국에서"}`
     : block.mode === "type-list" ? `전국 ${typeLabel ?? ""} ${period}일정 목록으로` : `${regionLabel ?? "선택한 지역"}의 ${among}${period}일정 목록으로`;
   return <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-    {block.range && <p>현재 등록 축제는 {periodLabel(block.range.start, block.range.end)}와 겹치는 일정만 보여드려요.</p>}
+    {block.range && <p>현재 등록 축제는 {periodLabel(block.range.start, block.range.end)} 기간과 겹치는 일정만 보여드려요.</p>}
     <InfoDialog label="검색 출처" title="현재 등록 축제 검색 출처" buttonClassName="region-button min-h-8 px-2 py-1 text-xs">
       <p>한국관광공사 축제·행사 등록 정보에서 {how} 찾았어요.</p>
-      {typeLabel && <p>축제 유형은 한국관광공사가 등록 정보에 붙인 분류예요.{typeLabel === ALL_FESTIVALS.label ? " 모든 축제는 여섯 분류를 모두 보여드리고, 공연·전시 같은 행사는 빼요." : ""}</p>}
-      <p>지금 {shown}건을 불러왔어요.{block.next ? " 더 보기로 이어서 볼 수 있어요." : ""}</p>
+      {typeLabel && <p>축제 유형은 한국관광공사가 등록 정보에 붙인 분류예요.{typeLabel === ALL_FESTIVALS.label ? " ‘모든 축제’를 선택하면 여섯 가지 축제 유형을 모두 보여드리고, 공연·전시 같은 일반 행사는 제외해요." : ""}</p>}
+      <p>지금 {shown}건을 불러왔어요.{block.next ? " ‘등록 축제 더 불러오기’로 이어서 볼 수 있어요." : ""}</p>
       {block.collectedAt && <p>{timeLabel(block.collectedAt)} 조회</p>}
       <p><a className="font-bold text-blue underline" href={SOURCE} target="_blank" rel="noreferrer">공공데이터포털 관광정보 서비스 ↗</a></p>
     </InfoDialog>

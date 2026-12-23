@@ -31,11 +31,11 @@ export function EditionPicker({ editions, applied, pads, onApply }: { editions: 
             {editionLabel(e)}{e.cancelled ? " · 취소" : ""}
           </label></li>;
         })}</ul>}
-      {full && <p id={`${ids}-full`} className="mt-1 text-xs text-muted">다른 회차를 보려면 하나를 해제하세요.</p>}
+      {full && <p id={`${ids}-full`} className="mt-1 text-xs text-muted">다른 회차를 비교하려면 먼저 선택한 회차 하나를 해제해 주세요.</p>}
     </fieldset>
     <div className="flex flex-wrap items-end gap-2">
-      <label className="text-xs font-bold">개최 전 표시<input className="workspace-input mt-1 w-20" inputMode="numeric" value={before} onChange={e => setBefore(e.target.value)} aria-describedby={`${ids}-unit`} /></label>
-      <label className="text-xs font-bold">종료 후 표시<input className="workspace-input mt-1 w-20" inputMode="numeric" value={after} onChange={e => setAfter(e.target.value)} aria-describedby={`${ids}-unit`} /></label>
+      <label className="text-xs font-bold">개최 전 비교 기간<input className="workspace-input mt-1 w-20" inputMode="numeric" value={before} onChange={e => setBefore(e.target.value)} aria-describedby={`${ids}-unit`} /></label>
+      <label className="text-xs font-bold">종료 후 비교 기간<input className="workspace-input mt-1 w-20" inputMode="numeric" value={after} onChange={e => setAfter(e.target.value)} aria-describedby={`${ids}-unit`} /></label>
       <span id={`${ids}-unit`} className="pb-3 text-xs text-muted">일</span>
       <button type="submit" className="region-primary" disabled={!changed}>적용</button>
     </div>
@@ -50,15 +50,15 @@ export function WindowForm({ edition, custom, onApply }: { edition: EditionHisto
   if (!edition.start || !edition.end || !edition.window) return null;
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!validDay(start) || !validDay(end)) { setError("표시 시작일과 종료일을 날짜로 입력해 주세요."); return; }
-    if (end < start) { setError("종료일은 시작일과 같거나 뒤여야 해요."); return; }
+    if (!validDay(start) || !validDay(end)) { setError("표시할 시작일과 종료일을 모두 입력해 주세요."); return; }
+    if (end < start) { setError("종료일은 시작일과 같거나 그 이후 날짜로 입력해 주세요."); return; }
     if (daysBetween(start, end) > WINDOW_MAX_DAYS) { setError(`표시 기간은 ${WINDOW_MAX_DAYS}일 이내로 골라 주세요.`); return; }
     setError(""); setOpen(false); onApply({ start, end });
   }
   return <div className="text-sm">
     <div className="flex flex-wrap gap-2">
       <button type="button" className="region-button min-h-8 px-2 py-1 text-xs" aria-expanded={open} aria-controls={`${ids}-form`} onClick={() => setOpen(o => !o)}>표시 기간 바꾸기</button>
-      {custom && <button type="button" className="region-button min-h-8 px-2 py-1 text-xs" onClick={() => onApply(null)}>기본 표시 기간으로</button>}
+      {custom && <button type="button" className="region-button min-h-8 px-2 py-1 text-xs" onClick={() => onApply(null)}>기본 기간으로 되돌리기</button>}
     </div>
     {open && <form id={`${ids}-form`} onSubmit={submit} className="mt-2 flex flex-wrap items-end gap-2" noValidate>
       <label className="text-xs font-bold">표시 시작일<input type="date" className="workspace-input mt-1" value={start} onChange={e => setStart(e.target.value)} aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-error` : undefined} /></label>

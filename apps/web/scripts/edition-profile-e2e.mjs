@@ -308,10 +308,10 @@ async function checkRanks(section, [a, b]) {
 }
 
 async function checkTable(page, section, [a, b]) {
-  const opener = section.getByRole("button", { name: "성·연령 비율 표 보기", exact: true }), handle = await opener.elementHandle();
+  const opener = section.getByRole("button", { name: "성·연령별 비율 표 보기", exact: true }), handle = await opener.elementHandle();
   await opener.focus();
   await page.keyboard.press("Enter");
-  const table = section.getByRole("table", { name: `성·연령별 비율(%, 내국인 방문자 전체 중) · 변화 = ${b}년 − ${a}년(%p)`, exact: true });
+  const table = section.getByRole("table", { name: `성·연령별 비율(%, 전체 내국인 방문자 기준) · 변화 = ${b}년 − ${a}년(%p)`, exact: true });
   await visible(table);
   assert.deepEqual((await table.getByRole("columnheader").allInnerTexts()).map(s => s.trim()),
     ["연령대", ...SEX.flatMap(([, label]) => [`${label} ${a}년(%)`, `${label} ${b}년(%)`, `${label} 변화(%p)`])], "labelled before/after/%p columns");
@@ -328,10 +328,10 @@ async function checkTable(page, section, [a, b]) {
 
 async function checkSource(page, section, [a, b]) {
   const oa = ORACLE[a], ob = ORACLE[b];
-  await keyboardDialog(page, section.getByRole("button", { name: "방문자 특성 출처 보기", exact: true }), "방문자 특성 출처", "%p는 두 해 비율의 차이예요.", async dialog => {
+  await keyboardDialog(page, section.getByRole("button", { name: "방문자 특성 출처 보기", exact: true }), "방문자 특성 출처", "%p(퍼센트포인트)는 두 해 비율의 차이로", async dialog => {
     const text = await dialog.innerText();
     for (const s of [`${a}년(${a}.${sd(oa.start)}–${sd(oa.end)}, ${oa.days}일)과 ${b}년(${b}.${sd(ob.start)}–${sd(ob.end)}, ${ob.days}일)`, "축제장 입장객 수가 아니에요.",
-      `${b}년 비율에서 ${a}년 비율을 뺐어요.`, "순위의 —는 그 해 공개된 순위에 없던 장소예요.", "음식점·숙박은 빠져 있어요."]) assert.ok(text.includes(s), `source dialog explains: ${s}`);
+      `${b}년 비율에서 ${a}년 비율을 뺀 값이에요.`, "순위 표의 ‘—’는 그해 공개된 순위에 들지 않은 곳이에요.", "음식점·숙박은 제외되며"]) assert.ok(text.includes(s), `source dialog explains: ${s}`);
     const links = dialog.getByRole("link");
     assert.equal(await links.count(), 2, "one source per year");
     for (const [i, year] of [a, b].entries()) {
@@ -368,7 +368,7 @@ async function checkHostChange(page, body, [a, b]) {
   assert.equal((await dd("하루 평균").innerText()).trim(), `${a}년 ${n1(x.dailyMean)}명/일 → ${b}년 ${n1(y.dailyMean)}명/일 · ${sign(daily)}${n1(Math.abs(daily))}명/일`, "daily mean change from the shown values");
   assert.equal((await dd("외지인 비율").innerText()).trim(), `${a}년 ${pct(x.outsideShare * 100)} → ${b}년 ${pct(y.outsideShare * 100)} · ${sign(share)}${Math.abs(share).toFixed(1)}%p`, "outside share change in %p");
   const text = await region.innerText();
-  assert.ok(text.includes("외국인을 포함한 방문 추정이에요."), "population includes foreign visitors");
+  assert.ok(text.includes("외국인 방문도 포함된 추정치예요."), "population includes foreign visitors");
   assert.doesNotMatch(text, /때문|효과|덕분|입장객 수가 (늘|줄)/, "no causal or admission claim");
   const items = host(page).getByRole("listitem");
   const shownYears = body.hostVisits.editions.map(e => e.year).sort();
@@ -513,7 +513,7 @@ async function otherSelections({ page }) {
   body = served(page, "existing/history");
   await page.goto(visitsUrl(null, NONSAN));
   checkSelection(await body, []);
-  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 추이", exact: true }));
+  await visible(page.getByRole("heading", { level: 2, name: "논산시 외지인 방문 흐름", exact: true }));
   await flush(page);
   assert.equal(await anyProfile(page).count(), 0, "other festival: no profile section");
   passed.push("other-festival-no-section");
@@ -537,7 +537,7 @@ async function layouts() {
     bars.forEach((b, i) => assert.ok(b.left >= 0 && b.right <= width && b.track >= 60 && b.labelFits && b.valueFits && b.font >= 12, `${width}: bar ${i} year label and value readable`));
     await insideViewport(rankRegion(section).getByRole("link", { name: `${TITLE.themepark} 관광자원에서 보기`, exact: true }), width, `${width} link`);
     await insideViewport(hostChange(page, years), width, `${width} host change`);
-    await section.getByRole("button", { name: "성·연령 비율 표 보기", exact: true }).click();
+    await section.getByRole("button", { name: "성·연령별 비율 표 보기", exact: true }).click();
     const scroller = section.getByRole("region", { name: "성·연령별 비율 비교 표", exact: true });
     await visible(scroller);
     await scroller.focus();

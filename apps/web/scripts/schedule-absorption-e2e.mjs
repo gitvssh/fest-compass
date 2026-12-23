@@ -96,12 +96,12 @@ try {
   await visible(caption("논산시 행사 달력 · 2024년 5월"));
   passed.push("past-range-opens-first-event-month");
   await page.goto(`${base}/regions?province=44&district=250&start=2026-02-15&end=2026-04-10&kind=15`);
-  await visible(calendar().getByText("이 기간에 등록된 행사가 없어요", { exact: true })); await visible(caption("계룡시 행사 달력 · 2026년 2월"));
+  await visible(calendar().getByText("이 기간에 등록된 행사가 없습니다. 조회 기간을 넓혀 다시 조회해 보세요.", { exact: true })); await visible(caption("계룡시 행사 달력 · 2026년 2월"));
   const emptyCsv = await csv(calendar().getByRole("button", { name: NO_COUNT_CSV, exact: true }));
   assert.ok(emptyCsv.raw.includes('"등록 결과 없음"')); assert.equal(emptyCsv.raw.includes('"0"'), false);
   passed.push("empty-result-state-row-not-zero");
   await page.goto(`${base}/regions?province=44&district=150&start=2026-02-15&end=2026-04-10&kind=15`);
-  await visible(calendar().getByText(/행사 일정을 불러오지 못했어요/));
+  await visible(calendar().getByText(/행사 일정을 불러오지 못했습니다/));
   assert.equal(await calendar().locator("table").count(), 0);
   assert.equal(await calendar().getByRole("button", { name: NO_COUNT_CSV, exact: true }).isDisabled(), true);
   passed.push("unavailable-no-calendar-no-csv");
@@ -113,8 +113,8 @@ try {
   assert.equal(await page.getByRole("link", { name: "연도별 방문 보기", exact: true }).getAttribute("href"), "/compare/annual");
   delay = 700; await page.getByRole("button", { name: "논산·공주·부여 등록 행사 조회", exact: true }).click();
   const compareCsvButton = page.getByRole("button", { name: "목록의 행사 내려받기 (CSV)", exact: true });
-  assert.equal(await compareCsvButton.isDisabled(), true); await visible(page.getByText("모든 지역을 불러온 뒤 내려받을 수 있어요", { exact: true }));
-  await visible(page.getByText("불러오지 못한 지역은 파일에 따로 표시돼요", { exact: true })); delay = 0;
+  assert.equal(await compareCsvButton.isDisabled(), true); await visible(page.getByText("모든 지역을 불러온 뒤 내려받을 수 있습니다", { exact: true }));
+  await visible(page.getByText("불러오지 못한 지역은 파일에 따로 표시됩니다", { exact: true })); delay = 0;
   const compareCsv = await csv(compareCsvButton);
   assert.match(compareCsv.name, /^pickDday-events_44-230_44-150_44-760_\d{4}-01-01_\d{4}-12-31\.csv$/);
   assert.equal(compareCsv.raw.split("\r\n").filter(l => l.startsWith('"행사"')).length, 4);

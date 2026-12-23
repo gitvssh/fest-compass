@@ -96,7 +96,7 @@ export function OverlayChart({ series, yMax, region }: { series: OverlaySeries[]
       className="overflow-x-auto rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40">
       {width > 0 && <svg ref={svg} width={W} height={total} viewBox={`0 0 ${W} ${total}`} className="block touch-pan-x" role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}
         onPointerMove={e => cur.point(e, indexAt(e.clientX), figure.current)} onPointerDown={e => cur.point(e, indexAt(e.clientX), figure.current)} onPointerLeave={cur.leave}>
-        <title id={`${id}-t`}>{`${region} 외지인 방문 추이 · 회차 겹쳐 보기`}</title>
+        <title id={`${id}-t`}>{`${region} 외지인 방문 흐름 · 회차 겹쳐 보기`}</title>
         <desc id={`${id}-d`}>{`개최 첫날(D)을 맞춰 ${describe}을 겹쳤어요. ${missing ? "값이 없는 날은 선을 끊었어요. " : ""}날짜별 값은 수치 표에서 볼 수 있어요.`}</desc>
         {band && <g>
           <rect x={x(band.from) - dayW / 2} y={T} width={(band.to - band.from + 1) * dayW} height={PLOT_H} fill="#eaf1fe" />
@@ -149,7 +149,7 @@ export function OverlayChart({ series, yMax, region }: { series: OverlaySeries[]
       </li>)}</ul>
     </ChartTooltip>}
     <CursorAnnouncement text={cur.cursor?.via === "keyboard" ? said : ""} />
-    <figcaption className="mt-1 text-xs text-muted">D = 개최 첫날 · 굵은 요일은 토·일{missing ? " · 선이 끊긴 날: 값 없음" : ""}<span id={`${id}-k`} className="sr-only"> · 그래프를 고른 뒤 ←·→ 키로 날짜별 값을 들을 수 있어요</span></figcaption>
+    <figcaption className="mt-1 text-xs text-muted">D = 개최 첫날 · 굵은 요일은 토·일{missing ? " · 선이 끊긴 구간: 방문 자료 없음" : ""}<span id={`${id}-k`} className="sr-only"> · 그래프를 고른 뒤 ←·→ 키로 날짜별 값을 들을 수 있어요</span></figcaption>
   </figure>;
 }
 

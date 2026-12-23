@@ -38,7 +38,7 @@ export function RegionPicker({ initial = null, submitLabel, onPick }: {
         <select id={`${ids}-district`} className="workspace-input mt-1 block min-w-40" value={district} disabled={!province}
           aria-invalid={error?.field === "district" || undefined} aria-describedby={described("district")}
           onChange={e => { setDistrict(e.target.value); setError(null); }}>
-          <option value="">{province ? "시군구 선택" : "시도를 먼저 고르세요"}</option>
+          <option value="">{province ? "시군구 선택" : "시도를 먼저 골라 주세요"}</option>
           {districts.map(r => <option key={r.districtCode} value={r.districtCode}>{r.districtName}</option>)}
         </select>
       </label>

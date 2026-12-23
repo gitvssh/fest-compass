@@ -8,10 +8,10 @@ import type { Query, Region, Resource } from "@/lib/region/types";
 /** The map keeps its own selection and evidence flow while sharing the tourism detail presentation. */
 export function RegionResourceDetail({ resource, region, kind }: { resource: Resource; region: Region; kind: Query["kind"] }) {
   const facts = <div className="rounded-xl bg-paper p-4 text-sm leading-7">
-    <p>{resource.address || "주소 미확보"}</p>
-    <p>{resource.start ? `행사 일정: ${resource.start} ~ ${resource.end}` : "현재 등록 관광자원 · 과거 사용 가능 여부 미확인"}</p>
-    <p>원천 수정 표기: {resource.modifiedAt ?? "미확보"} · 관광공사 원문 형식</p>
-    <p>원천 항목 번호: {resource.id} · 장소 사용 조건은 담당 기관에 확인 필요</p>
+    <p>{resource.address || "주소 정보 없음"}</p>
+    <p>{resource.start ? `행사 일정: ${resource.start} ~ ${resource.end}` : "현재 등록된 관광자원 (과거 운영 및 실제 사용 가능 여부는 별도 확인 필요)"}</p>
+    <p>자료 수정 시각: {resource.modifiedAt ?? "정보 없음"} (한국관광공사 원문 표기)</p>
+    <p>한국관광공사 자료 번호: {resource.id} · 장소 사용 조건은 담당 기관에 확인해 주세요</p>
   </div>;
 
   // Festival details are outside the tourism-detail endpoint; their listed photo is still available here.

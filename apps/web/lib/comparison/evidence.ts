@@ -56,7 +56,7 @@ export function parseComparisons(raw: string): ComparisonEvidence[] {
     }
     if (new Set(data.items.map((e: ComparisonEvidence) => e.id)).size !== data.items.length) throw new Error();
     return data.items;
-  } catch { throw new Error("지원하지 않거나 손상된 비교 근거 파일입니다. 기존 근거는 유지됩니다."); }
+  } catch { throw new Error("지원하지 않는 형식이거나 손상된 비교 근거 파일입니다. 기존 근거는 그대로 유지되니 파일을 확인한 뒤 다시 선택해 주세요."); }
 }
 export function encodeComparisons(items: ComparisonEvidence[]): string {
   const raw = JSON.stringify({ format: "fest-compass-comparisons", version: 1, items }, null, 2); parseComparisons(raw); return raw;

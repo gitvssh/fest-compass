@@ -44,20 +44,20 @@ try {
 
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   // Secondary examples and research stay reachable in the closed-by-default reference section.
-  await page.getByText("참고 자료", { exact: true }).click();
+  await page.getByText("방문 예측 실험과 공개 운영 기록 예시", { exact: true }).click();
   await expectVisible(page.getByText("○○군 봄꽃축제"), "home missing seed festival");
-  await expectVisible(page.getByText("L1 총계 실측"), "home missing label maturity badge");
+  await expectVisible(page.getByText("L1 전체 합계 실측"), "home missing label maturity badge");
   await shot(page, "01-home-desktop");
 
   await page.getByRole("link", { name: /논산딸기축제 방문 추세 비교/ }).click();
   await page.waitForURL("**/forecast");
   await expectVisible(page.getByRole("heading", { name: "논산딸기축제 방문 추세 예측" }), "forecast sample missing");
-  await expectVisible(page.getByText("실험 결과 사용 가능 · 축제 운영 적용은 검증 필요"), "forecast limitations missing");
-  await expectVisible(page.getByText(/마지막 입력 관측일 2025-01-23/), "forecast as-of cutoff missing");
-  await page.getByLabel("예측을 준비하는 시점").selectOption("7");
-  await page.getByRole("button", { name: "비교 보기" }).click();
+  await expectVisible(page.getByText("과거 실험 결과 참고 가능 · 실제 축제 운영 적용에는 추가 검증 필요"), "forecast limitations missing");
+  await expectVisible(page.getByText(/예측에 반영한 마지막 자료일: 2025-01-23/), "forecast as-of cutoff missing");
+  await page.getByLabel("예측 시점").selectOption("7");
+  await page.getByRole("button", { name: "이 조건으로 비교" }).click();
   await page.waitForURL("**/forecast?horizon=7&lag=35");
-  await expectVisible(page.getByText(/마지막 입력 관측일 2025-02-13/), "forecast horizon did not change inputs");
+  await expectVisible(page.getByText(/예측에 반영한 마지막 자료일: 2025-02-13/), "forecast horizon did not change inputs");
   await expectVisible(page.getByRole("img", { name: /지역 방문 추세/ }), "forecast comparison chart missing");
   await shot(page, "08-forecast-desktop");
   await page.getByRole("link", { name: "수집 자료와 사전 예측 기록 →" }).click();
@@ -67,7 +67,7 @@ try {
   await expectVisible(page.getByText(coverage.latestObservation, { exact: true }), "latest actual data date missing");
   await expectVisible(page.getByText(`${coverage.missingDates.length}일`, { exact: true }), "missing dates disguised as zero");
   if (prospectiveSummary.records.some((r) => r.assessment?.rows.some((row) => row.status === "not-yet-occurred"))) {
-    await expectVisible(page.getByText("대상일 전", { exact: true }), "future targets presented as scored outcomes");
+    await expectVisible(page.getByText("날짜 도래 전", { exact: true }), "future targets presented as scored outcomes");
   }
   await page.getByText("누락 날짜와 수집 시각", { exact: true }).click();
   await expectVisible(page.getByText(`누락: ${coverage.missingDates.length ? coverage.missingDates.join(", ") : "없음"}`, { exact: true }), "missing-date details inaccessible");
@@ -95,12 +95,12 @@ try {
   await page.getByRole("link", { name: "시작 7일 전 예측", exact: true }).click();
   await page.waitForURL("**/forecast/history?horizon=7");
   await expectVisible(page.getByText(historyImprovement(7), { exact: true }), "D-7 history comparison did not change");
-  await expectVisible(page.getByText("2024년 개선, 2025·2026년 축제일 악화", { exact: true }), "later festival degradation hidden");
+  await expectVisible(page.getByText("2024년의 오차 감소와 2025·2026년 축제일의 오차 증가", { exact: true }), "later festival degradation hidden");
   await expectVisible(page.getByRole("cell", { name: "13일", exact: true }), "added festival training labels missing");
   if (await page.getByRole("cell", { name: "오차 증가", exact: true }).count() !== 2) throw new Error("history study must show both degraded editions");
   await shot(page, "14-history-desktop");
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  await page.getByText("참고 자료", { exact: true }).click();
+  await page.getByText("방문 예측 실험과 공개 운영 기록 예시", { exact: true }).click();
 
   await page.getByRole("link", { name: "○○군 봄꽃축제" }).click();
   await page.waitForURL("**/evidence");
@@ -135,7 +135,7 @@ try {
   await page.getByRole("link", { name: "시나리오" }).click();
   await page.waitForURL("**/scenarios");
   await expectVisible(
-    page.getByRole("heading", { name: "운영자원 × 유입 가정 매트릭스" }),
+    page.getByRole("heading", { name: "유입 규모별 운영안 비교표" }),
     "scenario matrix missing",
   );
   await expectVisible(page.getByText(/구역 .* ·/).first(), "scenario zone is not shown");
@@ -147,7 +147,7 @@ try {
 
   await page.getByRole("link", { name: "결정·성과" }).click();
   await page.waitForURL("**/ledger");
-  await expectVisible(page.getByRole("heading", { name: "대응 트리거" }), "ledger missing trigger section");
+  await expectVisible(page.getByRole("heading", { name: "상황별 사전 대응 기준" }), "ledger missing trigger section");
   await expectVisible(page.getByText("우회 동선 개방"), "ledger missing seeded field action");
 
   const outcomeForm = page.locator("form").filter({ has: page.getByRole("button", { name: "실측 추가" }) });
@@ -168,7 +168,7 @@ try {
   await page.getByRole("link", { name: "사후보고서 보기" }).click();
   await page.waitForURL("**/report");
   await expectVisible(
-    page.getByText("계산 결과는 아래 입력 스냅샷과 공식으로 재현할 수 있습니다."),
+    page.getByText("계산 결과는 아래에 기록된 입력값과 계산식으로 다시 검증할 수 있습니다."),
     "report reproducibility copy missing",
   );
   await expectVisible(page.getByText("13:00–14:00"), "report missing granular outcome bucket");
@@ -180,7 +180,7 @@ try {
   await page.getByRole("button", { name: "다음 행사로 복제" }).click();
   await page.waitForURL("**/evidence", { timeout: 15_000 });
   await expectVisible(page.getByRole("heading", { name: /2027/ }), "clone did not open next-year workspace");
-  await expectVisible(page.getByText("이전 행사 원장에서 복제된 담당자 입력"), "clone provenance is not explicit");
+  await expectVisible(page.getByText("이전 행사 기록에서 복사한 담당자 입력값"), "clone provenance is not explicit");
   await expectVisible(page.getByText("가정 세트 v1 저장됨"), "clone did not reset assumption version");
   await expectVisible(page.getByText("L0 · 라벨 없음"), "clone did not reset label maturity");
 

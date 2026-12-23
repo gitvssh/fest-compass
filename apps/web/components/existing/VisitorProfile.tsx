@@ -40,10 +40,10 @@ function SingleProfile({ festivalId, festivalName, data }: { festivalId: string;
       {data.destinationGroups.length > 0 && <Destinations festivalId={festivalId} areaName={data.areaName} groups={data.destinationGroups} />}
     </div>
     <div className="flex flex-wrap items-start gap-2">
-      {data.demographics.length > 0 && <Disclosure label="성·연령 비율 표 보기" open={!!memory.open["visitor-profile-table"]} onToggle={open => { memory.open["visitor-profile-table"] = open; }}>
+      {data.demographics.length > 0 && <Disclosure label="성·연령별 비율 표 보기" open={!!memory.open["visitor-profile-table"]} onToggle={open => { memory.open["visitor-profile-table"] = open; }}>
         <TableScroll label="성·연령별 비율 표">
           <table className="w-full min-w-[300px] border-collapse text-sm">
-            <caption className="px-3 py-2 text-left font-bold">성·연령별 비율(%, 내국인 방문자 전체 중)</caption>
+            <caption className="px-3 py-2 text-left font-bold">성·연령별 비율(%, 전체 내국인 방문자 기준)</caption>
             <thead><tr className="bg-paper text-left">
               <th scope="col" className="px-3 py-2">연령대</th>
               {SEX.map(s => <th key={s.key} scope="col" className="px-3 py-2 text-right">{s.label}(%)</th>)}
@@ -57,10 +57,10 @@ function SingleProfile({ festivalId, festivalName, data }: { festivalId: string;
       </Disclosure>}
       <InfoDialog label="방문자 특성 출처 보기" title="방문자 특성 출처">
         <p>{data.year}년 {festivalName} 기간({period})에 {data.areaName}에 온 내국인을 통신 데이터로 추정한 자료예요. 축제장 입장객 수가 아니에요.</p>
-        <p>성·연령별 비율은 내국인 방문자 전체를 100으로 본 비율이에요.</p>
-        <p>목적지 검색순위는 축제 기간에 {data.areaName}에서 내비게이션 목적지 검색이 많았던 장소의 순위예요. 음식점·숙박은 빠져 있어요. 인원이나 이동 경로를 뜻하지 않아요.</p>
-        <p>외지인·현지인·전체는 공식 자료의 검색한 사람 구분을 따라요.</p>
-        <p>관광자원에서 보기는 한국관광공사 관광정보에 지금 등록된 같은 장소를 열어요.</p>
+        <p>성·연령별 비율은 전체 내국인 방문자를 100%로 놓고 계산한 비율이에요.</p>
+        <p>목적지 검색순위는 축제 기간에 {data.areaName}에서 내비게이션 목적지로 많이 검색된 장소 순위예요. 음식점·숙박은 제외되며, 실제 방문 인원이나 이동 경로를 뜻하지는 않아요.</p>
+        <p>외지인·현지인·전체 구분은 원본 자료의 검색자 기준을 그대로 따랐어요.</p>
+        <p>‘관광자원에서 보기’를 누르면 한국관광공사 관광정보에 현재 등록된 같은 장소의 상세 정보를 열어요.</p>
         <p>자료: <a className="font-bold text-blue underline" href={data.source.url} target="_blank" rel="noreferrer">{data.source.title} ↗</a> · 수집 {dateOnly(data.source.collectedAt)}</p>
       </InfoDialog>
     </div>
@@ -86,10 +86,10 @@ function ProfileComparison({ festivalId, festivalName, before, after, recentPair
       <DestinationsComparison festivalId={festivalId} before={before} after={after} />
     </div>
     <div className="flex flex-wrap items-start gap-2">
-      {pairs.length > 0 && <Disclosure label="성·연령 비율 표 보기" open={!!memory.open["visitor-profile-table"]} onToggle={open => { memory.open["visitor-profile-table"] = open; }}>
+      {pairs.length > 0 && <Disclosure label="성·연령별 비율 표 보기" open={!!memory.open["visitor-profile-table"]} onToggle={open => { memory.open["visitor-profile-table"] = open; }}>
         <TableScroll label="성·연령별 비율 비교 표">
           <table className="w-full min-w-[560px] border-collapse text-sm">
-            <caption className="px-3 py-2 text-left font-bold">성·연령별 비율(%, 내국인 방문자 전체 중) · 변화 = {after.year}년 − {before.year}년(%p)</caption>
+            <caption className="px-3 py-2 text-left font-bold">성·연령별 비율(%, 전체 내국인 방문자 기준) · 변화 = {after.year}년 − {before.year}년(%p)</caption>
             <thead><tr className="bg-paper text-left">
               <th scope="col" className="px-3 py-2">연령대</th>
               {SEX.flatMap(s => [`${s.label} ${before.year}년(%)`, `${s.label} ${after.year}년(%)`, `${s.label} 변화(%p)`])
@@ -105,12 +105,12 @@ function ProfileComparison({ festivalId, festivalName, before, after, recentPair
       </Disclosure>}
       <InfoDialog label="방문자 특성 출처 보기" title="방문자 특성 출처">
         <p>{festivalName} {[before, after].map(p => `${p.year}년(${periodOf(p)}, ${daysOf(p)}일)`).join("과 ")} 기간에 {after.areaName}에 온 내국인을 통신 데이터로 추정한 자료예요. 축제장 입장객 수가 아니에요.</p>
-        <p>성·연령별 비율은 해마다 내국인 방문자 전체를 100으로 본 비율이에요. 두 해의 막대는 같은 눈금이에요.</p>
-        <p>%p는 두 해 비율의 차이예요. {after.year}년 비율에서 {before.year}년 비율을 뺐어요.</p>
-        <p>목적지 검색순위는 축제 기간에 {after.areaName}에서 내비게이션 목적지 검색이 많았던 장소의 순위예요. 음식점·숙박은 빠져 있어요. 인원이나 이동 경로를 뜻하지 않아요.</p>
-        <p>순위의 —는 그 해 공개된 순위에 없던 장소예요. 두 해 순위가 모두 있을 때만 변화를 적어요.</p>
-        <p>외지인·현지인·전체는 공식 자료의 검색한 사람 구분을 따라요.</p>
-        <p>관광자원에서 보기는 한국관광공사 관광정보에 지금 등록된 같은 장소를 열어요.</p>
+        <p>성·연령별 비율은 해마다 전체 내국인 방문자를 100%로 놓고 계산한 비율이에요. 바로 비교할 수 있도록 두 해의 막대를 같은 눈금 기준으로 그렸어요.</p>
+        <p>%p(퍼센트포인트)는 두 해 비율의 차이로, {after.year}년 비율에서 {before.year}년 비율을 뺀 값이에요.</p>
+        <p>목적지 검색순위는 축제 기간에 {after.areaName}에서 내비게이션 목적지로 많이 검색된 장소 순위예요. 음식점·숙박은 제외되며, 실제 방문 인원이나 이동 경로를 뜻하지는 않아요.</p>
+        <p>순위 표의 ‘—’는 그해 공개된 순위에 들지 않은 곳이에요. 두 해 모두 순위가 있을 때만 순위 변화를 표시해요.</p>
+        <p>외지인·현지인·전체 구분은 원본 자료의 검색자 기준을 그대로 따랐어요.</p>
+        <p>‘관광자원에서 보기’를 누르면 한국관광공사 관광정보에 현재 등록된 같은 장소의 상세 정보를 열어요.</p>
         {[before, after].map(p => <p key={p.editionId}>{p.year}년 자료: <a className="font-bold text-blue underline" href={p.source.url} target="_blank" rel="noreferrer">{p.source.title} ↗</a> · 수집 {dateOnly(p.source.collectedAt)}</p>)}
       </InfoDialog>
     </div>
@@ -128,7 +128,7 @@ function DemographicsComparison({ before, after, pairs }: { before: Profile; aft
   return <section aria-labelledby={`${id}-heading`} className="min-w-0 space-y-2">
     <div>
       <h4 id={`${id}-heading`} className="font-extrabold">성·연령별 비율</h4>
-      <p className="text-xs text-muted">내국인 방문자 전체 중 비율(%) · 두 해 같은 눈금</p>
+      <p className="text-xs text-muted">전체 내국인 방문자 기준(%) · 두 해를 같은 눈금으로 표시</p>
     </div>
     <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
       {SEX.map(s => <span key={s.key} className="inline-flex items-center gap-1">

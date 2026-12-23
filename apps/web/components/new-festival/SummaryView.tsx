@@ -41,7 +41,7 @@ export function SummaryView() {
         {data && (months.some(m => m.rounded !== null) && data.year !== null
           ? <>
             <MonthStrip year={data.year} months={months} />
-            <SourceLine>{region.name} 전체 외지인 방문 · 월별 일평균 명/일 · 통신 기반 추정 · 지난 관측값
+            <SourceLine>{region.name} 전체 외지인 방문 · 월별 일평균(명/일) · 통신 기반 추정 · 과거 방문 기록
               {data.source ? ` · 자료 ${data.source.title}${data.source.collectedAt ? ` (${timeLabel(data.source.collectedAt)} 수집)` : ""}` : ""}</SourceLine>
           </>
           : <SheetEmpty text="이 연도의 월별 방문 자료가 없어요." href={href("visits")} label="방문 흐름 읽기" icon={ChartLine} />)}
@@ -90,6 +90,6 @@ function MonthStrip({ year, months }: { year: number; months: MonthMean[] }) {
       <dt className="inline-flex items-center gap-1.5 text-muted"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-amber-400" />가장 적은 달</dt>
       <dd><span className="font-bold">{year}년 {label(low)}</span> · {number(min)}명/일</dd>
     </dl>
-    {partial && <p className="text-xs text-muted">값이 없는 날이 있는 달은 평균이 없어 비교에서 빠졌어요.</p>}
+    {partial && <p className="text-xs text-muted">일부 날짜의 자료가 비어 있는 달은 평균을 계산하지 않아 비교에서 제외했어요.</p>}
   </div>;
 }

@@ -79,15 +79,15 @@ test("calendar overlap cannot be inferred from relative day or cancelled and unk
   assert.equal(overlaps(nonsan[2],wonju),null);
 });
 test("visitor chart compatibility rejects different populations, regions and methods; missing and zero differ",()=>{
-  for(const [key,value] of [["metric","행사장 입장"],["regionCode","44150"],["method","다른 계수"]]){const e=clone(nonsan[1]);Object.assign(e.visits!,{[key]:value});assert.match(visitReason(e,nonsan[0])!,/비교 보류/);}
-  assert.match(visitReason(wonju,nonsan[0])!,/미확보/);
+  for(const [key,value] of [["metric","행사장 입장"],["regionCode","44150"],["method","다른 계수"]]){const e=clone(nonsan[1]);Object.assign(e.visits!,{[key]:value});assert.match(visitReason(e,nonsan[0])!,/비교하지 않음/);}
+  assert.match(visitReason(wonju,nonsan[0])!,/확보되지 않음/);
   const e=clone(nonsan[0]);e.visits!.points[7].value=0;e.visits!.points.splice(8,1);
   assert.deepEqual(relativePoints(e,0,1).map(p=>p.value),[0,null]);
 });
 test("cost scope, stage, VAT and year gate comparisons; pie requires an exact non-overlapping denominator",()=>{
   const a=nonsan[2].costs[0],b=wonju.costs[1];
-  assert.match(costReason(a,b)!,/비교 보류/);
-  assert.match(costReason(b,b)!,/세금/);
+  assert.match(costReason(a,b)!,/비교하지 않음/);
+  assert.match(costReason(b,b)!,/부가세/);
   assert.match(costReason(a,{...a,year:2024})!,/회계연도/);
   assert.equal(costReason(a,a),null);
   assert.equal(composition(a),null);

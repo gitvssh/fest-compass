@@ -27,7 +27,7 @@ try {
   await btn("보관본 0개").click(); await page.getByLabel("기획 파일을 새 초안으로 가져오기", { exact: true }).setInputFiles({ name: "legacy-v1.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(sample)) });
   await visible(page.getByText(/가져오기 전 초안과 기존 보관본/)); await btn("예산·준비 규모").click();
   await btn("이 후보 예산 작성 시작").click();
-  await f("산출 비교 단계").selectOption("request"); await fill([["예산 한도(원)", "450000"], ["범위 기준 이름", "행사 운영"], ["포함 항목", "프로그램·시설·홍보"], ["포함 부서", "관광부서"]]);
+  await f("산출 비교 단계").selectOption("request"); await fill([["예산 한도(원)", "450000"], ["산정 범위 이름(예: 축제 전체, 무대·운영 용역)", "행사 운영"], ["포함 항목", "프로그램·시설·홍보"], ["포함 부서", "관광부서"]]);
   await f("비용 범위").selectOption("whole"); await f("한도 세금 기준").selectOption("included"); await f("관련 부서의 포함·제외 범위를 확인했습니다").check();
   for (const [name, quantity, rate, unit] of [["프로그램", "2", "100000", "회"], ["시설", "1", "300000", "식"], ["홍보", "1", "", "식"]]) {
     await btn("지출 항목 추가").click(); await fill([["지출 항목 이름", name], ["수량", quantity], ["수량 단위", unit], ["단가(원)", rate], ["단가 출처·가정 이유", "검수용 가상 산출"]]);
@@ -40,15 +40,15 @@ try {
   await details(/^재원 입력/);
   for (const [name, source, amount, status] of [["시군비", "시군-2027", "300000", "confirmed"], ["예정 재원", "예정-2027", "200000", "planned"]]) {
     await btn("재원 추가").click(); const group = page.getByRole("group", { name: `재원 ${name === "시군비" ? 1 : 2}`, exact: true });
-    for (const [label, value] of [["재원 이름", name], ["재원 제공 주체", "검수용 제공 주체"], ["재원 식별 메모", source], ["계획 재원액(원)", amount], ["재원 확인 근거", "검수용 확인 메모"], ["재원 확인일", "2026-09-09"]]) await group.getByLabel(label, { exact: true }).fill(value);
+    for (const [label, value] of [["재원 이름", name], ["재원 제공 기관", "검수용 제공 주체"], ["지원금 구분 메모", source], ["계획 재원액(원)", amount], ["재원 확인 근거", "검수용 확인 메모"], ["재원 확인일", "2026-09-09"]]) await group.getByLabel(label, { exact: true }).fill(value);
     await group.getByLabel("재원 확보 상태", { exact: true }).selectOption(status);
   }
-  await f("같은 지원금·상하위 재원의 중복을 확인했습니다").check(); await f("선택한 범위의 계획 재원을 모두 입력했습니다").check(); await f("재원 대조 세금 기준").selectOption("included"); await f("이 재원이 위 지출과 같은 포함·제외 범위를 충당함을 확인했습니다").check();
+  await f("같은 지원금·상하위 재원의 중복을 확인했습니다").check(); await f("선택한 범위의 계획 재원을 모두 입력했습니다").check(); await f("지출과 비교할 재원의 세금 기준").selectOption("included"); await f("입력한 재원의 사용 범위가 위 지출 산정 범위(포함·제외 항목)와 일치하는지 확인했습니다").check();
   await visible(page.getByRole("img", { name: /^계획 재원 구성 도넛/ })); await visible(page.getByText(/최소 부족액\(미산정 포함\): 200,000원/));
   passed.push("planned-funds-not-secured", "complete-funding-donut-with-incomplete-costs");
-  const secondFund = page.getByRole("group", { name: "재원 2", exact: true }); await secondFund.getByLabel("재원 식별 메모", { exact: true }).fill("시군-2027");
-  await visible(page.getByText(/같은 재원 식별 메모가 중복/)); assert.equal(await page.getByRole("img", { name: /^계획 재원 구성 도넛/ }).count(), 0);
-  await secondFund.getByLabel("재원 식별 메모", { exact: true }).fill("예정-2027"); await secondFund.getByLabel("재원 확보 상태", { exact: true }).selectOption("planned");
+  const secondFund = page.getByRole("group", { name: "재원 2", exact: true }); await secondFund.getByLabel("지원금 구분 메모", { exact: true }).fill("시군-2027");
+  await visible(page.getByText(/같은 지원금 구분 메모가 중복/)); assert.equal(await page.getByRole("img", { name: /^계획 재원 구성 도넛/ }).count(), 0);
+  await secondFund.getByLabel("지원금 구분 메모", { exact: true }).fill("예정-2027"); await secondFund.getByLabel("재원 확보 상태", { exact: true }).selectOption("planned");
   const firstId = (await data()).draft.options[0].id; // Stable M3 option identity.
   await line(3); await f("단가(원)").fill("0"); await visible(page.getByRole("img", { name: /^지출 산출 구성 도넛/ })); await f("단가(원)").fill(""); assert.equal(await page.getByRole("img", { name: /^지출 산출 구성 도넛/ }).count(), 0); await f("단가(원)").fill("0");
   passed.push("duplicate-funding-blocks-composition", "zero-is-distinct-from-missing");
@@ -60,10 +60,10 @@ try {
   assert.equal((await data()).draft.options[0].budget.lines[0].evidenceKeys.length, 1); assert.equal((await data()).draft.options[0].budget.lines[0].taskIds.length, 1);
   passed.push("exact-per-line-rounding", "invalid-input-keeps-prior-save", "unknown-tax-blocks-total", "source-and-preparation-links");
   await line(1); await f("수량").fill("1"); await f("예산 보관 메모").fill("기준 40만원"); await btn("예산·근거를 보관본으로 남기기").click(); await visible(page.getByText("예산·근거·준비 상태를 보관본으로 남겼습니다.", { exact: true }));
-  const baselineId = (await data()).revisions.at(-1).id; await f("수량").fill("2"); await details(/^이전 보관본과 변경 이유$/); await f("예산 기준 보관본").selectOption(baselineId); await f("수량 변경 이유").fill("해설 프로그램 1회 추가");
-  await visible(page.getByText(/기준 버전 대비 \+100,000원/)); await f("관련 부서의 포함·제외 범위를 확인했습니다").uncheck(); await visible(page.getByText(/기준 버전 대비 차액 보류/));
+  const baselineId = (await data()).revisions.at(-1).id; await f("수량").fill("2"); await details(/^이전 보관본과 변경 이유$/); await f("비교할 이전 보관본").selectOption(baselineId); await f("수량 변경 이유").fill("해설 프로그램 1회 추가");
+  await visible(page.getByText(/이전 보관본 대비 \+100,000원/)); await f("관련 부서의 포함·제외 범위를 확인했습니다").uncheck(); await visible(page.getByText(/이전 보관본과 차액을 계산할 수 없습니다/));
   await f("관련 부서의 포함·제외 범위를 확인했습니다").check(); await confirmExpenses();
-  await f("같은 지원금·상하위 재원의 중복을 확인했습니다").check(); await f("선택한 범위의 계획 재원을 모두 입력했습니다").check(); await f("이 재원이 위 지출과 같은 포함·제외 범위를 충당함을 확인했습니다").check();
+  await f("같은 지원금·상하위 재원의 중복을 확인했습니다").check(); await f("선택한 범위의 계획 재원을 모두 입력했습니다").check(); await f("입력한 재원의 사용 범위가 위 지출 산정 범위(포함·제외 항목)와 일치하는지 확인했습니다").check();
   const fg = page.getByRole("group", { name: "재원 1", exact: true }); await fg.getByLabel("재원 확인일", { exact: true }).fill("2026-09-09"); await fg.getByLabel("재원 확보 상태", { exact: true }).selectOption("confirmed");
   await secondFund.getByLabel("재원 확보 상태", { exact: true }).selectOption("planned");
   passed.push("immutable-budget-baseline-difference", "department-scope-blocks-comparison");
@@ -81,11 +81,11 @@ try {
   mkdirSync("output/playwright", { recursive: true }); writeFileSync("output/playwright/budget-sample.json", JSON.stringify(await data(), null, 2));
   passed.push("copy-resets-funding-and-records", "comparable-candidates-zero-axis-and-total-labels", "whole-planning-and-budget-snapshot");
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390); await page.screenshot({ path: "output/playwright/budget-mobile.png", fullPage: true });
-  await page.setViewportSize({ width: 1440, height: 1000 }); await btn("후보 작성").click(); await f("사업연도").fill("2028"); await btn("예산·준비 규모").click(); await visible(page.getByText(/기획 조건 변경 · 예산·재원 재확인 필요/));
+  await page.setViewportSize({ width: 1440, height: 1000 }); await btn("후보 작성").click(); await f("사업연도").fill("2028"); await btn("예산·준비 규모").click(); await visible(page.getByText(/기획 조건이 바뀌어 예산·재원 재확인 필요/));
   await btn("이전 예산 보관 후 현재 조건으로 재검토").click(); await visible(page.getByText(/이전 예산을 보관하고 현재 조건/));
   let p = await data(); assert.equal(p.draft.options[0].budget.funds[0].status, "unknown"); assert.equal(p.draft.options[0].budget.lines[0].classification.year, "2027"); assert.equal(p.draft.options[0].budget.lines[0].classification.status, "unknown");
   passed.push("390px-no-page-overflow", "new-year-rechecks-funding-and-classification");
-  const revisionCount = p.revisions.length; await btn(`보관본 ${revisionCount}개`).click(); const pending = page.waitForEvent("download"); await btn("기획 입력 파일 보관").click(); const exported = readFileSync(await (await pending).path(), "utf8"); await page.getByLabel("기획 파일을 새 초안으로 가져오기", { exact: true }).setInputFiles({ name: "budget.json", mimeType: "application/json", buffer: Buffer.from(exported) }); await visible(page.getByText(/가져오기 전 초안과 기존 보관본/));
+  const revisionCount = p.revisions.length; await btn(`보관본 ${revisionCount}개`).click(); const pending = page.waitForEvent("download"); await btn("입력 내용 파일로 내려받기").click(); const exported = readFileSync(await (await pending).path(), "utf8"); await page.getByLabel("기획 파일을 새 초안으로 가져오기", { exact: true }).setInputFiles({ name: "budget.json", mimeType: "application/json", buffer: Buffer.from(exported) }); await visible(page.getByText(/가져오기 전 초안과 기존 보관본/));
   p = await data(); assert.ok(p.revisions.length > revisionCount); assert.equal(JSON.stringify(p.revisions.find(r => r.id === legacyId)), legacy); assert.deepEqual(p.draft.options[0].budget.records.map(r => r.original), ["500000", "480000", "300000"]);
   const beforeBad = JSON.stringify(p); await page.getByLabel("기획 파일을 새 초안으로 가져오기", { exact: true }).setInputFiles({ name: "broken.json", mimeType: "application/json", buffer: Buffer.from("{}") }); await visible(page.getByRole("alert").filter({ hasText: "기획을 읽지 못했습니다" })); assert.equal(JSON.stringify(await data()), beforeBad);
   passed.push("budget-file-roundtrip-keeps-all-history", "invalid-file-keeps-budget");

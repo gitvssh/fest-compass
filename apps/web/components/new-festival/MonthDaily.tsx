@@ -27,9 +27,9 @@ export function MonthDaily({ month, daily, calendarHref, onCalendar }: { month: 
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h4 id="new-month-daily-heading" className="font-extrabold">{title} 일별 방문</h4>
-        <p className="text-sm">{month.rounded === null ? `일평균 없음 · ${month.observedDays}/${month.days}일 값 있음` : `일평균 ${number(month.rounded)}명/일`} · 명 · 추정</p>
+        <p className="text-sm">{month.rounded === null ? `일평균 미계산 (${month.observedDays}/${month.days}일 자료 있음)` : `일평균 ${number(month.rounded)}명/일`} · 외지인 방문 추정</p>
       </div>
-      <Link className="region-button" href={calendarHref} onClick={onCalendar}>{title} 일정 보기</Link>
+      <Link className="region-button" href={calendarHref} onClick={onCalendar}>{title} 공휴일·행사 달력 보기</Link>
     </div>
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[300px] max-w-4xl" role="img"
@@ -39,7 +39,7 @@ export function MonthDaily({ month, daily, calendarHref, onCalendar }: { month: 
         {daily.map((d, i) => d.value === null ? null : <circle key={d.date} cx={x(i)} cy={y(d.value)} r={2} fill="#071a33" />)}
         {daily.map((d, i) => Number(d.date.slice(8)) % 7 === 1 ? <text key={`t-${d.date}`} x={x(i)} y={H - 9} fontSize={9} textAnchor="middle" fill="#4b5b6d">{Number(d.date.slice(8))}일</text> : null)}
       </svg>
-      {missing && <p className="mt-1 text-xs text-muted">선이 끊긴 날: 값 없음</p>}
+      {missing && <p className="mt-1 text-xs text-muted">선이 끊긴 구간은 방문 자료가 없는 날이에요.</p>}
     </div>
     <ScrollRegion label={`${title} 일별 수치 표`} tall>
       <table className="w-full min-w-[280px] border-collapse bg-white text-sm">

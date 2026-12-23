@@ -36,12 +36,12 @@ try {
   passed.push("three-distinct-official-cost-stages", "expense-donut-and-leaf-sum", "unconfirmed-denominator-not-charted");
   await button("공주 백제문화제 총원가 근거 담기").click(); await page.getByText(/축제 비교를 기획 근거에 담았습니다/).waitFor();
   await page.goto(`${base}/evidence#comparisons`);
-  const pending = page.waitForEvent("download"); await button("비교 근거 파일 보관").click(); const raw = readFileSync(await (await pending).path(), "utf8");
+  const pending = page.waitForEvent("download"); await button("비교 근거 파일 내려받기").click(); const raw = readFileSync(await (await pending).path(), "utf8");
   const saved = JSON.parse(raw).items.find(e => e.selection.costId === "gongju-2024-total-cost");
   assert.equal(saved.editions[0].costs[2].compositionKind, "expense"); assert.equal(saved.editions[0].costs[2].amount, 4159338000);
   await page.getByRole("article").filter({ hasText: "공주 백제문화제 총원가" }).getByRole("link", { name: "이 비교 근거로 후보 기획 →", exact: true }).click();
   await page.getByText("연결 전 당시 값·출처 확인", { exact: true }).click(); await chart.waitFor();
-  await field("근거를 적용할 판단").selectOption("budget"); await field("이 자료를 참고하는 판단 이유").fill("공주 원가 항목 참고 · 새 기획의 확정 예산 아님"); await button("선택한 근거 연결").click(); await button("초안 저장").click(); await page.getByText("이 브라우저에 초안을 저장했습니다.", { exact: true }).waitFor();
+  await field("근거를 연결할 항목").selectOption("budget"); await field("이 자료를 근거로 삼은 이유").fill("공주 원가 항목 참고 · 새 기획의 확정 예산 아님"); await button("선택한 근거 연결").click(); await button("초안 저장").click(); await page.getByText("이 브라우저에 초안을 저장했습니다.", { exact: true }).waitFor();
   passed.push("cost-file-preserves-definition-and-source", "planning-keeps-expense-chart-and-interpretation");
   await page.goto(`${base}/compare`); await button("공주 방문·공개 비용 보기").click(); await chart.waitFor();
   mkdirSync("output/playwright", { recursive: true }); await chart.scrollIntoViewIfNeeded(); await page.screenshot({ path: "output/playwright/history-costs-desktop.png" });

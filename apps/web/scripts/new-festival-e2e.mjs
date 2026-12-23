@@ -472,14 +472,14 @@ async function resourcesAndIntro({ page }) {
   // AC9 · AC2 · AC13 (검증용 resources and introductions).
   await visible(page.getByRole("alert").filter({ hasText: "문화시설 목록을 불러오지 못했어요." }));
   await visible(kindCount(page, "관광지", 3).first());
-  await visible(page.getByText("현재 목록 3건 · 지도 2건", { exact: true }));
-  await excludes(main(page), /문화시설 0건|조회한 등록 결과가 없어요/, "a failed type is not zero");
+  await visible(page.getByText("현재 목록 3건 · 지도 표시 2건", { exact: true }));
+  await excludes(main(page), /문화시설 0건|등록된 곳이 없어요/, "a failed type is not zero");
   assert.equal(await kindCount(page, "문화시설", 0).count(), 0, "a failed type never states 0건");
   await page.getByRole("alert").filter({ hasText: "문화시설 목록을 불러오지 못했어요." }).getByRole("button", { name: "다시 불러오기" }).click();
   await visible(kindCount(page, "문화시설", 2).first());
   const toggles = typeGroup(page).getByRole("button");
   for (const [i, label] of ["관광지", "문화시설", "음식점", "숙박"].entries()) assert.equal(await toggles.nth(i).and(typeButton(page, label)).count(), 1, `type toggle ${i + 1} is ${label}`);
-  await visible(page.getByText("현재 목록 5건 · 지도 4건", { exact: true }));
+  await visible(page.getByText("현재 목록 5건 · 지도 표시 4건", { exact: true }));
   assert.deepEqual(await listTitles(page), [`1. ${A.title}`, `2. ${U.title}`, `3. ${C.title}`, `4. ${B.title}`, `5. ${D.title}`], "name order");
   await includes(rowButton(page, U), "지도 위치 없음");
   await noAnchor(page);
@@ -502,8 +502,8 @@ async function resourcesAndIntro({ page }) {
   const d = detail(page, A);
   assert.equal(await ddOf(d, "유형").innerText(), "관광지");
   assert.equal(await ddOf(d, "주소").innerText(), A.address);
-  assert.equal(await ddOf(d, "지도 위치").innerText(), "있음");
-  assert.equal(await ddOf(d, "목록 원천 수정일").innerText(), "2026-09-01", "list row modification date");
+  assert.equal(await ddOf(d, "지도 위치").innerText(), "지도에 표시됨");
+  assert.equal(await ddOf(d, "등록 정보 수정일").innerText(), "2026-09-01", "list row modification date");
   await visible(intro(page, A));
   await includes(intro(page, A), "<b>굵게</b>", "markup-looking text stays literal");
   assert.equal(await intro(page, A).locator("b").count(), 0, "no element injected from introduction text");
@@ -512,7 +512,7 @@ async function resourcesAndIntro({ page }) {
   await page.getByRole("button", { name: `${A.title} 소개 접기`, exact: true }).click();
   await dialogRoundTrip(page, `${A.title} 소개 출처 보기`, `${A.title} 소개 출처`, async dialog => {
     assert.match(await dialog.innerText(), /소개 수집 2026\. 9\. 15\./, "introduction collection time (not the list time)");
-    await includes(dialog, "소개 원천 수정일 2026-09-10");
+    await includes(dialog, "원본 정보 수정일 2026-09-10");
     for (const href of await dialog.locator("a").evaluateAll(as => as.map(a => a.getAttribute("href")))) assert.match(href, /^https:\/\//, "official https link only");
   }, { scope: intro(page, A), shown: "소개 출처" });
   await dialogRoundTrip(page, "관광자원 출처 보기", "관광자원 출처", async dialog => {
@@ -532,8 +532,8 @@ async function resourcesAndIntro({ page }) {
   }
   assert.equal(await ddOf(detail(page, C), "유형").innerText(), "관광지");
   await openIntroSettled(page, U);
-  assert.equal(await ddOf(detail(page, U), "지도 위치").innerText(), "없음 · 거리를 계산할 수 없어요");
-  assert.equal(await detail(page, U).getByRole("button", { name: "이 자원을 기준점으로" }).count(), 0, "no anchor from an unlocated resource");
+  assert.equal(await ddOf(detail(page, U), "지도 위치").innerText(), "위치 정보 없음 · 거리를 계산할 수 없어요");
+  assert.equal(await detail(page, U).getByRole("button", { name: "이 장소를 기준점으로 정하기" }).count(), 0, "no anchor from an unlocated resource");
 
   detailOutcome.set(D.id, "unavailable");
   await openIntroSettled(page, D);
@@ -565,7 +565,7 @@ async function compareAndAnchor({ page }) {
     assert.deepEqual(await card.locator(":scope > dl dt").allInnerTexts(), ["유형", "주소", "지도 위치"], "same base facts, same order, no distance before anchor");
     assert.equal(await ddOf(card, "유형").innerText(), KIND_LABEL[r.kind]);
     assert.equal(await ddOf(card, "주소").innerText(), r.address);
-    assert.equal(await ddOf(card, "지도 위치").innerText(), "있음");
+    assert.equal(await ddOf(card, "지도 위치").innerText(), "지도에 표시됨");
   }
   await visible(compareIntro(page, A));
   await includes(compareIntro(page, A), "검증용 소개 가 (가상)");
@@ -587,17 +587,17 @@ async function compareAndAnchor({ page }) {
 
   // Explicit anchor from a located resource; distances recomputed independently.
   await rowButton(page, C).click();
-  await detail(page, C).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await detail(page, C).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await visible(page.locator("p", { hasText: new RegExp(`^기준점\\s*${escapeRe(C.title)}$`) }));
   await includes(rowButton(page, A), `기준점에서 직선거리 약 ${kmText(haversineKm(C.point, A.point))}`);
   await includes(rowButton(page, C), "기준점에서 직선거리 약 0.0km");
   await includes(rowButton(page, U), "거리 미확인");
-  assert.equal(await ddOf(compareCard(page, B), "기준점").innerText(), `기준점에서 직선거리 약 ${kmText(haversineKm(C.point, B.point))}`);
+  assert.equal(await ddOf(compareCard(page, B), "기준점과의 거리").innerText(), `기준점에서 직선거리 약 ${kmText(haversineKm(C.point, B.point))}`);
   await combo(page, "반경").selectOption("5");
-  await visible(page.getByText("현재 목록 3건 · 지도 2건 · 기준점 5km 안 2건 · 거리 미확인 1건", { exact: true }));
+  await visible(page.getByText("현재 목록 3건 · 지도 표시 2건 · 기준점 5km 안 2건 · 거리 미확인 1건", { exact: true }));
   await visible(rowButton(page, U)); // unlocated stays listed, not counted inside the radius
   assert.equal(await rowButton(page, B).count(), 0, "outside the radius is hidden from the list");
-  await visible(compareCard(page, B).getByText("지금 목록 조건에서는 보이지 않아요.", { exact: true }));
+  await visible(compareCard(page, B).getByText("지금 선택한 조건의 목록에는 보이지 않는 장소예요.", { exact: true }));
   await combo(page, "정렬").selectOption("distance");
   assert.deepEqual(await listTitles(page), [`1. ${C.title}`, `2. ${A.title}`, `3. ${U.title}`], "distance order after an explicit anchor");
   await combo(page, "반경").selectOption({ label: "제한 없음" });
@@ -606,7 +606,7 @@ async function compareAndAnchor({ page }) {
   await waitParam(page, "types", "12");
   assert.equal(await typeButton(page, "문화시설").getAttribute("aria-pressed"), "false");
   assert.equal(await rowButton(page, B).count(), 0);
-  await visible(compareCard(page, B).getByText("지금 목록 조건에서는 보이지 않아요.", { exact: true }));
+  await visible(compareCard(page, B).getByText("지금 선택한 조건의 목록에는 보이지 않는 장소예요.", { exact: true }));
   await visible(compare(page).getByRole("button", { name: `${B.title} 함께 보기에서 빼기`, exact: true }));
   await typeButton(page, "문화시설").click();
   await page.waitForFunction(() => new URL(location.href).searchParams.get("types") === null);
@@ -620,7 +620,7 @@ async function compareAndAnchor({ page }) {
   await page.keyboard.press("ArrowRight");
   await flush(page);
   await noAnchor(page);
-  await page.getByRole("button", { name: "지도 중심을 기준점으로", exact: true }).click();
+  await page.getByRole("button", { name: "지도 중심을 기준점으로 정하기", exact: true }).click();
   const label = page.locator("p", { hasText: /^기준점\s*지도에서 고른 위치 \(/ });
   await visible(label);
   const [, lat, lon] = (await label.innerText()).match(/\((\d+\.\d{4}), (\d+\.\d{4})\)/);
@@ -665,7 +665,7 @@ async function timing({ page }) {
   assert.equal(await ddOf(a, "토·일요일").innerText(), `${weekendDays(...A1)}일`);
   assert.equal(await ddOf(a, "공휴일").innerText(), holidayText(...A1), "real holiday once (Saturday not double counted)");
   await includes(ddOf(a, "등록 행사"), "기간과 겹치는 등록 행사 2건");
-  await includes(ddOf(a, "등록 행사"), "일정 미확인 1건은 세지 않았어요");
+  await includes(ddOf(a, "등록 행사"), "일정 미확인 1건은 건수에서 제외했어요");
   assert.ok(calls.filter(c => c.endpoint === "existing/schedule" && c.params.start === A1[0]).every(c => c.params.end === A1[1]), "never split by month");
   await waitFocusAttr(page, "data-candidate", "A");
   passed.push("AC14-cross-month-whole-range-count-only-after-complete");
@@ -677,7 +677,7 @@ async function timing({ page }) {
   assert.equal(await candidates(page).count(), 1, "identical candidate not added twice");
   // Invalid order: corrected in its own fields, other results stay.
   await addCandidate(page, "2026-10-10", "2026-10-05");
-  await visible(page.getByRole("alert").filter({ hasText: "종료일은 시작일과 같거나 뒤여야 해요." }));
+  await visible(page.getByRole("alert").filter({ hasText: "종료일은 시작일과 같거나 그 이후 날짜로 입력해 주세요." }));
   assert.equal(await page.getByLabel("종료일").getAttribute("aria-invalid"), "true");
   assert.equal(await page.getByLabel("시작일").inputValue(), "2026-10-10", "input kept");
   assert.equal(await page.getByLabel("종료일").inputValue(), "2026-10-05", "input kept, not auto-corrected");
@@ -736,7 +736,7 @@ async function timing({ page }) {
   assert.equal(await ddOf(b, "등록 행사").innerText(), "이 기간에 등록된 행사가 없어요", "completed zero is its own state");
   await jumpMonth(page, "2027-03");
   await visible(calendarHeading(page, "2027-03", NONSAN));
-  await visible(page.getByText("이 기간의 공휴일 정보를 불러올 수 없어요.", { exact: true }));
+  await visible(page.getByText("이 기간은 등록된 공휴일 자료가 없어 달력에 공휴일이 표시되지 않아요.", { exact: true }));
   await visible(page.getByText("이 기간에 등록된 행사가 없어요.", { exact: true }));
   passed.push("AC7-holiday-unknown-distinct-from-zero-events");
 
@@ -775,7 +775,7 @@ async function visits({ page }) {
   assert.equal(await yearSelect(page).inputValue(), "2025");
   const options = await yearSelect(page).locator("option").allTextContents();
   for (const y of ["2023년", "2024년", "2025년"]) assert.ok(options.includes(y), `${y} complete`);
-  assert.ok(options.includes("2026년 (220/365일 값 있음)"), `2026 marked incomplete: ${options}`);
+  assert.ok(options.includes("2026년 (220/365일 자료 있음)"), `2026 marked incomplete: ${options}`);
   const api2025 = visitBodies.find(v => v.params.district === "230" && v.body.year === 2025)?.body;
   assert.ok(api2025, "real visits response observed");
   assert.equal(api2025.defaultYear, 2025);
@@ -797,7 +797,7 @@ async function visits({ page }) {
   assert.deepEqual(axis.filter(t => WD.includes(t)), ["월", "화", "수", "목", "금", "토", "일"], "calendar order, not ranked");
   await page.getByRole("button", { name: "요일별 수치 표 보기 닫기", exact: true }).last().click();
   await waitFocusText(page, "요일별 수치 표 보기");
-  await dialogRoundTrip(page, "출처·산식 보기", "방문 자료 출처와 계산", async dialog => {
+  await dialogRoundTrip(page, "출처·계산 방법 보기", "방문 자료 출처와 계산 방법", async dialog => {
     await includes(dialog, "2025년 날짜 수: 월 52일 · 화 52일 · 수 53일 · 목 52일 · 금 52일 · 토 52일 · 일 52일.");
   });
   await excludes(main(page), /평소|예상 관람객|축제 없이도|순위/, "observations are not forecasts or ranks");
@@ -810,7 +810,7 @@ async function visits({ page }) {
   await includes(page.locator("section[aria-labelledby=new-month-daily-heading]"), "일평균 55,910명/일");
   const daily = await rowsOf(page.getByRole("region", { name: "2025년 10월 일별 수치 표", exact: true }));
   assert.deepEqual(daily, N2025.filter(d => d.date.startsWith("2025-10-")).map(d => [d.date, WD[weekdayOf(d.date)], raw(d.value)]));
-  const link = page.getByRole("link", { name: "2025년 10월 일정 보기", exact: true });
+  const link = page.getByRole("link", { name: "2025년 10월 공휴일·행사 달력 보기", exact: true });
   await link.click();
   await waitParam(page, "month", "2025-10");
   await waitFocusId(page, "new-timing-heading");
@@ -829,7 +829,7 @@ async function visits({ page }) {
   // AC5 (REAL ARCHIVE): incomplete 2026 keeps months 1–7, no weekday means at all, no zero fill.
   await go(page, "지역 방문 흐름", "new-visits-heading");
   await yearSelect(page).selectOption("2026");
-  await page.getByRole("button", { name: "연도 보기", exact: true }).click();
+  await page.getByRole("button", { name: "이 연도 보기", exact: true }).click();
   await waitParam(page, "year", "2026");
   await visible(page.getByRole("heading", { name: "2026년 월별 일평균", exact: true }));
   const api2026 = visitBodies.find(v => v.params.district === "230" && v.params.year === "2026")?.body;
@@ -843,14 +843,14 @@ async function visits({ page }) {
   const weekday = page.locator("section[aria-labelledby=new-weekday-heading]");
   await includes(weekday, "이 연도의 요일별 흐름을 불러올 수 없어요.");
   assert.equal(await page.getByRole("region", { name: "요일별 일평균 수치 표" }).count(), 0, "no partial weekday table");
-  await dialogRoundTrip(page, "출처·산식 보기", "방문 자료 출처와 계산", async dialog => {
+  await dialogRoundTrip(page, "출처·계산 방법 보기", "방문 자료 출처와 계산 방법", async dialog => {
     await includes(dialog, "2026년 날짜 수: 월 52일 · 화 52일 · 수 52일 · 목 53일 · 금 52일 · 토 52일 · 일 52일.");
   });
   await monthButton(page, 2026, 8).click();
-  await includes(page.locator("section[aria-labelledby=new-month-daily-heading]"), "일평균 없음 · 8/31일 값 있음");
+  await includes(page.locator("section[aria-labelledby=new-month-daily-heading]"), "일평균 미계산 (8/31일 자료 있음)");
   const aug = await rowsOf(page.getByRole("region", { name: "2026년 8월 일별 수치 표", exact: true }));
   assert.deepEqual(aug.map(r => r[2]), N2026.filter(d => d.date.startsWith("2026-08-")).map(d => d.value === null ? "—" : raw(d.value)), "missing is — never 0");
-  await visible(page.getByText("선이 끊긴 날: 값 없음", { exact: true }));
+  await visible(page.getByText("선이 끊긴 구간은 방문 자료가 없는 날이에요.", { exact: true }));
   await weekday.getByRole("button", { name: "연도 바꾸기", exact: true }).click();
   await waitFocusId(page, "new-visits-year");
   await visible(nextRow(page).getByRole("link", { name: "지역 자원 살펴보기", exact: true }));
@@ -858,7 +858,7 @@ async function visits({ page }) {
   passed.push("AC5-real-2026-months-1-7-kept-all-weekday-means-withheld-missing-not-zero");
   // Leave the observation year at 2025 for later views.
   await yearSelect(page).selectOption("2025");
-  await page.getByRole("button", { name: "연도 보기", exact: true }).click();
+  await page.getByRole("button", { name: "이 연도 보기", exact: true }).click();
   await waitParam(page, "year", "2025");
 }
 
@@ -886,7 +886,7 @@ async function zeroVersusMissing() {
   await monthButton(page, 2023, 6).click();
   const june = await rowsOf(page.getByRole("region", { name: "2023년 6월 일별 수치 표", exact: true }));
   assert.deepEqual(june.find(r => r[0] === "2023-06-10"), ["2023-06-10", "토", "—"]);
-  await visible(page.getByText("선이 끊긴 날: 값 없음", { exact: true }));
+  await visible(page.getByText("선이 끊긴 구간은 방문 자료가 없는 날이에요.", { exact: true }));
   await go(page, "지역 관광자원", "new-resources-heading");
   await visible(rowButton(page, RESOURCES["52750"]["12"][0]));
   // A district downloaded with yearly totals only (Nonsan): the spending card, its yearly outside visitors in the annual block.
@@ -918,7 +918,7 @@ async function regionChange() {
   await go(page, "지역 관광자원", "new-resources-heading");
   for (const r of [A, B]) await listToggle(page, r, "함께 보기에 추가").click();
   await rowButton(page, A).click();
-  await detail(page, A).getByRole("button", { name: "이 자원을 기준점으로", exact: true }).click();
+  await detail(page, A).getByRole("button", { name: "이 장소를 기준점으로 정하기", exact: true }).click();
   await visible(page.getByRole("button", { name: "기준점 해제", exact: true }));
 
   // Visits: Nonsan 2026 pending → Gongju → Gongju first, late Nonsan success last.
@@ -993,7 +993,7 @@ async function refreshKeepsOrReleases() {
   const { context, page } = await openContext();
   await context.clock.install();
   await page.goto(`${base}/new/44230/resources`);
-  await visible(page.getByText("현재 목록 5건 · 지도 4건", { exact: true }));
+  await visible(page.getByText("현재 목록 5건 · 지도 표시 4건", { exact: true }));
   for (const r of [A, B]) await listToggle(page, r, "함께 보기에 추가").click();
   await rowButton(page, A).click();
   await visible(intro(page, A));
@@ -1003,12 +1003,12 @@ async function refreshKeepsOrReleases() {
   detailOutcome.set(A.id, "unavailable");
   await go(page, "지역 방문 흐름", "new-visits-heading");
   await go(page, "지역 관광자원", "new-resources-heading");
-  await visible(page.getByRole("alert").filter({ hasText: /관광지 새 목록을 불러오지 못했어요\. 2026\. 9\. 1\./ }));
+  await visible(page.getByRole("alert").filter({ hasText: /관광지 최신 목록을 불러오지 못해 2026\. 9\. 1\./ }));
   await visible(page.getByRole("heading", { name: "함께 보기 1/2", exact: true }));
   await visible(compareCard(page, A));
   assert.equal(await compareCard(page, B).count(), 0, "confirmed gone after a complete successful refresh");
   await visible(detail(page, A));
-  const stale = detail(page, A).getByRole("alert").filter({ hasText: /새 소개를 불러오지 못했어요\. 2026\. 9\. 15\./ });
+  const stale = detail(page, A).getByRole("alert").filter({ hasText: /최신 소개를 불러오지 못해 2026\. 9\. 15\./ });
   await visible(stale);
   await includes(intro(page, A), "검증용 소개 가 (가상)", "earlier introduction of the same resource kept");
   detailOutcome.delete(A.id);
@@ -1033,7 +1033,7 @@ async function refreshKeepsOrReleases() {
     .getByRole("alert").filter({ hasText: "이용정보를 새로 확인하지 못했어요." });
   await visible(failedD);
   assert.equal(await compareIntro(page, D).count(), 0, "a failed refresh preserves the confirmed absence of introductory text");
-  const staleA = compareCard(page, A).getByRole("alert").filter({ hasText: /새 소개를 불러오지 못했어요\. 2026\. 9\. 15\./ });
+  const staleA = compareCard(page, A).getByRole("alert").filter({ hasText: /최신 소개를 불러오지 못해 2026\. 9\. 15\./ });
   await visible(staleA);
   await includes(compareIntro(page, A), "검증용 소개 가 (가상)", "earlier text kept in the compare card");
   await dialogRoundTrip(page, `${A.title} 소개 출처 보기`, `${A.title} 소개 출처`, async dialog => {
@@ -1066,8 +1066,8 @@ async function failuresAndNoData() {
   await visible(page.getByText("종로구의 방문 자료가 없어요.", { exact: true }));
   await excludes(main(page), whole(NONSAN_2025_MONTHS[0]), "never another region's values");
   await nextRow(page).getByRole("link", { name: "지역 자원 살펴보기", exact: true }).click();
-  await visible(page.getByText("관광지: 조회한 등록 결과가 없어요", { exact: true }));
-  await visible(page.getByText("선택한 유형에 조회된 자원이 없어요.", { exact: true }));
+  await visible(page.getByText("관광지: 등록된 곳이 없어요", { exact: true }));
+  await visible(page.getByText("선택한 유형으로 등록된 관광자원이 없어요. 다른 유형도 함께 선택하거나 지역을 바꿔 보세요.", { exact: true }));
   await go(page, "개최 시기", "new-timing-heading");
   await visible(calendarHeading(page, kstMonth(), JONGNO));
   await context.close();

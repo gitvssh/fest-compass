@@ -30,13 +30,13 @@ export function ObservedMonths({ region, result, year, onYear, selectedMonth, on
   return <section aria-labelledby="observed-heading" className="region-card space-y-3">
     <div className="space-y-1">
       <h3 id="observed-heading" className="text-lg font-extrabold">{shownYear ? `${shownYear}년 ` : ""}{region.districtName} 월별 외지인 방문</h3>
-      <p className="text-sm text-muted">월별 일평균 · 명/일 · 추정 · {region.name} 전체. 지난 관측값이며 앞으로의 방문 전망이 아니에요.</p>
+      <p className="text-sm text-muted">월별 일평균 · 명/일 · 추정 · {region.name} 전체. 지난 방문 기록이며 앞으로의 방문 전망이 아니에요.</p>
     </div>
     {data && data.years.length > 0 && <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <label className="text-xs font-bold">관측연도<select className="workspace-input mt-1" value={draftYear} onChange={e => setDraftYear(e.target.value)}>
-        {data.years.map(y => <option key={y.year} value={y.year}>{y.year}년{y.complete ? "" : ` (${y.observedDays}/${y.days}일 값 있음)`}</option>)}
+      <label className="text-xs font-bold">조회 연도<select className="workspace-input mt-1" value={draftYear} onChange={e => setDraftYear(e.target.value)}>
+        {data.years.map(y => <option key={y.year} value={y.year}>{y.year}년{y.complete ? "" : ` (${y.observedDays}/${y.days}일 자료 있음)`}</option>)}
       </select></label>
-      <button type="submit" className="region-button" disabled={draftYear === String(shownYear ?? "")}>연도 보기</button>
+      <button type="submit" className="region-button" disabled={draftYear === String(shownYear ?? "")}>이 연도 보기</button>
     </form>}
     <LoadState loading={result.loading} failure={result.failure} hasData={!!data} retrievedAt={data?.retrievedAt} subject="월별 방문 자료를" onRetry={result.retry} />
     {/* Holds the chart's place while the first answer loads, so the calendar below does not jump when it arrives. */}
@@ -45,8 +45,8 @@ export function ObservedMonths({ region, result, year, onYear, selectedMonth, on
       <div className="aspect-[360/200] w-full min-w-[300px] max-w-4xl rounded-lg bg-paper" />
       <div className="h-10 max-w-xl rounded-lg bg-paper" />
     </div>}
-    {data && (data.status === "not-selected" ? <p className="text-sm">모든 날짜의 값이 있는 연도가 없어요. 볼 관측연도를 골라 주세요.</p>
-      : data.status === "empty" || !months.length ? <p className="text-sm">이 기간의 방문 자료가 없어요.{data.years.length ? " 다른 관측연도를 골라 보세요." : ""}</p> : <>
+    {data && (data.status === "not-selected" ? <p className="text-sm">모든 날짜의 방문 자료가 있는 해가 없어요. 위에서 조회할 연도를 직접 골라 주세요.</p>
+      : data.status === "empty" || !months.length ? <p className="text-sm">이 기간의 방문 자료가 없어요.{data.years.length ? " 위에서 다른 연도를 골라 조회해 보세요." : ""}</p> : <>
       <MonthChart months={months} selected={selectedMonth} onSelect={m => onSelectMonth(m)} />
       <div role="group" aria-label="일별 값을 볼 달" className="flex flex-wrap gap-1.5">
         {months.map(m => <button key={m.month} id={`observed-month-${m.month}`} type="button" className="region-button min-w-12 px-2" aria-pressed={m.month === selectedMonth}
@@ -55,9 +55,9 @@ export function ObservedMonths({ region, result, year, onYear, selectedMonth, on
       {showDailyDetails && selected && <MonthDetail month={selected} daily={data.daily.filter(d => d.date.startsWith(selected.month))} onOpenCalendar={onOpenCalendar} />}
       <div className="flex flex-wrap items-start gap-2">
         <Disclosure label="월별 수치 표 보기" open={tableOpen} onToggle={onTable}><MonthTable months={months} /></Disclosure>
-        <InfoDialog label="출처·산식 보기" title="월별 방문 자료 출처와 계산">
-          <p>월별 일평균 = 그 달 모든 날의 외지인 방문 추정 합계 ÷ 그 달의 날짜 수. 하루라도 값이 없는 달은 평균을 만들지 않아요.</p>
-          <p>월 고유 방문객 수가 아니며, 공휴일과 기존 축제 기간이 포함된 관측값이에요.</p>
+        <InfoDialog label="출처·계산 방법 보기" title="월별 방문 자료 출처와 계산">
+          <p>월별 일평균 = 그 달 모든 날의 외지인 방문 추정 합계 ÷ 그 달의 날짜 수. 하루라도 자료가 비어 있는 달은 일평균을 계산하지 않아요.</p>
+          <p>한 달 동안 다녀간 실제 인원수(중복 제외)가 아니며, 공휴일과 기존 축제 기간이 함께 포함된 수치예요.</p>
           {data.source ? <p>자료: <a className="font-bold text-blue underline" href={data.source.url} target="_blank" rel="noreferrer">{data.source.title} ↗</a>{data.source.collectedAt ? ` · 수집 ${timeLabel(data.source.collectedAt)}` : ""}{data.source.checkedAt ? ` · 확인 ${dateOnly(data.source.checkedAt)}` : ""}</p> : null}
           <p className="text-xs text-muted">{timeLabel(data.retrievedAt)} 조회</p>
         </InfoDialog>
@@ -83,7 +83,7 @@ export function MonthChart({ months, selected, onSelect }: { months: MonthMean[]
         </g>;
       })}
     </svg>
-    {months.some(m => m.mean === null) && <p className="mt-1 text-xs text-muted">‘—’: 값이 없는 날이 있어 평균을 만들지 않은 달</p>}
+    {months.some(m => m.mean === null) && <p className="mt-1 text-xs text-muted">‘—’: 자료가 없는 날이 있어 일평균을 계산하지 않은 달</p>}
   </div>;
 }
 
@@ -91,7 +91,7 @@ export function MonthTable({ months }: { months: MonthMean[] }) {
   return <TableScroll label="월별 일평균 수치 표">
     <table className="w-full min-w-[420px] border-collapse text-sm">
       <caption className="px-3 py-2 text-left font-bold">월별 일평균 · 명/일 · 추정</caption>
-      <thead><tr className="bg-paper text-left"><th scope="col" className="px-3 py-2">월</th><th scope="col" className="px-3 py-2 text-right">일평균</th><th scope="col" className="px-3 py-2 text-right">값 있는 날</th><th scope="col" className="px-3 py-2 text-right">값 0인 날</th></tr></thead>
+      <thead><tr className="bg-paper text-left"><th scope="col" className="px-3 py-2">월</th><th scope="col" className="px-3 py-2 text-right">일평균</th><th scope="col" className="px-3 py-2 text-right">자료 있는 날</th><th scope="col" className="px-3 py-2 text-right">방문 0명인 날</th></tr></thead>
       <tbody>{months.map(m => <tr key={m.month} className="border-t border-ink/10">
         <th scope="row" className="px-3 py-1.5 text-left font-normal">{monthTitle(m.month)}</th>
         <td className="px-3 py-1.5 text-right tabular-nums">{m.rounded === null ? "—" : number(m.rounded)}</td>
@@ -105,8 +105,8 @@ export function MonthTable({ months }: { months: MonthMean[] }) {
 export function MonthDetail({ month, daily, onOpenCalendar }: { month: MonthMean; daily: { date: string; weekday: number; value: number | null }[]; onOpenCalendar: (month: string) => void }) {
   return <div className="space-y-2 rounded-xl bg-paper p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="font-bold">{monthTitle(month.month)} · {month.rounded === null ? `일평균 없음 (${month.observedDays}/${month.days}일 값 있음)` : `일평균 ${number(month.rounded)}명/일`}</p>
-      <button type="button" className="region-button" onClick={() => onOpenCalendar(month.month)}>{monthTitle(month.month)} 일정 보기</button>
+      <p className="font-bold">{monthTitle(month.month)} · {month.rounded === null ? `일평균 미계산 (${month.observedDays}/${month.days}일 자료 있음)` : `일평균 ${number(month.rounded)}명/일`}</p>
+      <button type="button" className="region-button" onClick={() => onOpenCalendar(month.month)}>{monthTitle(month.month)} 공휴일·행사 달력 보기</button>
     </div>
     <TableScroll label={`${monthTitle(month.month)} 일별 수치 표`}>
       <table className="w-full min-w-[300px] border-collapse bg-white text-sm">

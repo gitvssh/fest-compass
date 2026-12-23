@@ -217,7 +217,7 @@ test("a late page that drifts, shortens, repeats, changes type or region, or fai
   }
 });
 test("public resource messages never expose caps, verification rules or raw upstream errors", async () => {
-  const failure = "관광정보 목록을 불러오지 못했어요. 잠시 후 다시 조회해 주세요.";
+  const failure = "관광정보 목록을 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.";
   const raw = "HTTP 500 https://apis.data.go.kr/B551011/KorService2/areaBasedList2?serviceKey=secret-probe-key SERVICE_KEY_IS_NOT_REGISTERED_ERROR";
   const festival: Query = { ...q, kind: "15", start: "2026-09-05", end: "2026-09-06" };
   const cases: [string, Query, PageLoader, number][] = [
@@ -241,7 +241,7 @@ test("public resource messages never expose caps, verification rules or raw upst
   const complete = await collectResources({ ...q, kind: "32" }, listing("32", 1999).load);
   assert.deepEqual([complete.status, complete.message, complete.total, complete.items.length, complete.pages], ["complete", "등록된 관광정보", 1999, 1999, 20]);
   const empty = await collectResources(q, async () => ({ total: 0, rows: [] }));
-  assert.deepEqual([empty.status, empty.message, empty.total, empty.items, empty.pages], ["empty", "이 조건에 등록된 관광정보가 없어요.", 0, [], 1]);
+  assert.deepEqual([empty.status, empty.message, empty.total, empty.items, empty.pages], ["empty", "선택한 조건에 등록된 관광정보가 없습니다. 지역이나 자료 종류, 조회 기간을 바꿔 다시 조회해 보세요.", 0, [], 1]);
   assert.deepEqual(RESOURCE_MESSAGES, { complete: complete.message, empty: empty.message, unavailable: failure });
   for (const message of Object.values(RESOURCE_MESSAGES)) assert.ok(!/\d|API|페이지|확인 완료|한도/.test(message), message);
 });

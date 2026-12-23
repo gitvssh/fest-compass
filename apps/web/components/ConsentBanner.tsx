@@ -98,7 +98,7 @@ export function ConsentBanner() {
     >
       <div className="min-w-0">
         <h2 id="consent-banner-title" className="text-base font-extrabold">
-          {choosing ? "방문 분석을 허용하시겠어요?" : "방문 분석 동의"}
+          {choosing ? "화면 이용 통계 수집을 허용하시겠습니까?" : "화면 이용 통계 동의"}
         </h2>
         {choosing ? (
           <p id="consent-banner-text" className="mt-1 text-sm leading-6 text-muted">
@@ -107,7 +107,7 @@ export function ConsentBanner() {
           </p>
         ) : (
           <p id="consent-banner-text" className="mt-1 text-sm leading-6 text-muted">
-            이 주소에서는 방문 분석을 쓰지 않아 고를 것이 없습니다.
+            현재 접속한 주소에서는 이용 통계를 수집하지 않아 따로 설정할 항목이 없습니다.
           </p>
         )}
       </div>

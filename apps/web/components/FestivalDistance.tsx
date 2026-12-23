@@ -8,9 +8,9 @@ export function DistanceControls({ items, condition, onChange, disabled }: { ite
       const e = located.find(e => e.id === event.target.value);
       onChange(e?.point ? { method: "haversine-v1", anchor: { editionId: e.id, name: e.name, point: { ...e.point }, source: { ...e.source } }, radiusKm: condition?.radiusKm ?? null } : undefined);
     }}><option value="">거리 비교 안 함</option>{condition && !located.some(e => e.id === condition.anchor.editionId) && <option value={condition.anchor.editionId}>{condition.anchor.name} · 이전 조회 기준 유지</option>}{located.map(e => <option key={e.id} value={e.id}>{e.name} · {e.region.name}</option>)}</select></label>
-    <label className="text-sm font-bold">직선거리 반경<select aria-label="직선거리 반경" className="workspace-input mt-2" disabled={!condition} value={condition?.radiusKm ?? ""} onChange={e => { if (condition) onChange({ ...condition, radiusKm: e.target.value ? Number(e.target.value) : null }); }}><option value="">제한 없이 가까운 순</option>{[10,30,50,100].map(km => <option key={km} value={km}>{km}km 이내 + 거리 미확인</option>)}</select></label></div>
-    <p className="text-xs leading-6 text-muted">조회한 지역 자료에만 적용하며 추가 조회는 하지 않습니다. 전국 반경 전수 검색·주변 지역 자동 추천은 제공하지 않습니다. 기준 행사도 포함합니다. 좌표가 없으면 거리 미확인으로 남깁니다. 재조회 후에도 선택 당시 기준 좌표를 유지하며, 해제 후 다시 선택하면 갱신합니다.</p>
-    {!located.length && <p className="text-sm">조회한 행사 중 거리 기준으로 선택할 좌표가 없습니다.</p>}
+    <label className="text-sm font-bold">직선거리 반경<select aria-label="직선거리 반경" className="workspace-input mt-2" disabled={!condition} value={condition?.radiusKm ?? ""} onChange={e => { if (condition) onChange({ ...condition, radiusKm: e.target.value ? Number(e.target.value) : null }); }}><option value="">제한 없이 가까운 순</option>{[10,30,50,100].map(km => <option key={km} value={km}>{km}km 이내 (거리 미확인 포함)</option>)}</select></label></div>
+    <p className="text-xs leading-6 text-muted">위에서 조회한 지역의 행사 안에서만 거리를 계산하며, 전국 단위 반경 검색이나 주변 지역 자동 추천·추가 조회는 하지 않습니다. 결과에는 기준 행사도 함께 포함되고, 위치 좌표가 없는 행사는 '거리 미확인'으로 표시합니다. 다시 조회해도 처음 선택한 기준 좌표가 유지되며, 기준 행사를 해제한 뒤 다시 고르면 새 좌표로 바뀝니다.</p>
+    {!located.length && <p className="text-sm">조회된 행사 중 위치 좌표가 있는 행사가 없어 거리를 비교할 수 없습니다. 다른 지역이나 기간으로 다시 조회해 보세요.</p>}
   </fieldset>;
 }
 

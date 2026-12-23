@@ -53,7 +53,7 @@ export function validateBudget(b: Budget, d: PlanDraft, o: Option) {
     check(!r.recorded || (r.name.trim() && r.reference.trim() && r.asOf), "금액 기록에는 이름·출처·기준일이 필요합니다.");
     validateCostScope(r.scope); basis(r.basis); check(["individual", "cumulative"].includes(r.kind));
     const converted = recordWon(r.original, r.unit, r.currency);
-    check(!r.recorded || converted !== null || !!r.missingReason.trim(), "원 환산이 불가능한 원문은 결측·단위 미확인 이유를 남기세요.");
+    check(!r.recorded || converted !== null || !!r.missingReason.trim(), "원 단위로 바꿀 수 없는 원문 금액은 값이 비어 있거나 단위를 알 수 없는 이유를 적어 주세요.");
     list(r.includesIds, 100); unique(r.includesIds);
     check(r.kind !== "individual" || r.includesIds.length === 0, "포함 기록 연결은 누계 자료에서만 사용하세요.");
     check(r.includesIds.every(id => id !== r.id && b.records.some(x => x.id === id && (!r.recorded || x.recorded))), "누계에 포함된 기록을 확인하세요.");

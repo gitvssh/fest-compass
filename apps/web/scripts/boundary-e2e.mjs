@@ -18,7 +18,7 @@ await context.route("**/api/regions?*", route => {
 });
 const button = name => page.getByRole("button", { name, exact: true });
 const shapes = () => page.locator(".leaflet-region-boundaries-pane path[role=button]");
-const reference = async () => page.getByText(/^푸른 영역: 공식 코드로 연결한/).waitFor();
+const reference = async () => page.getByText(/^푸른 영역은 공식 행정구역 코드로 연결한/).waitFor();
 async function region(p, d) {
   await button("전국").click();
   await button(`${regions.find(r => r.provinceCode === p).provinceName} 선택`).click();
@@ -51,9 +51,9 @@ try {
   await button("2025년 참고 경계 보기").click(); await reference();
   await region("41", "110"); await reference(); assert.equal(await shapes().count(), 1);
   assert.equal((await save()).selection.boundary.codes.length, 4); passed.push("ordinary-city-aggregate-only-on-selection");
-  await region("28", "125"); await page.getByText(/^이 조회 지역에 맞는 경계는 확인 중/).waitFor();
+  await region("28", "125"); await page.getByText(/^이 지역의 참고 경계는 아직 표시할 수 없습니다/).waitFor();
   assert.equal(await shapes().count(), 0); assert.equal((await save()).selection.boundary, undefined); passed.push("changed-district-has-list-without-old-boundary");
-  await region("12"); await page.getByText(/^이 조회 지역에 맞는 경계는 확인 중/).waitFor(); assert.equal(await shapes().count(), 0); passed.push("merged-province-not-invented");
+  await region("12"); await page.getByText(/^이 지역의 참고 경계는 아직 표시할 수 없습니다/).waitFor(); assert.equal(await shapes().count(), 0); passed.push("merged-province-not-invented");
   await context.route("**/data/boundaries/**/province-44.json", route => route.fulfill({ status: 503, body: "test unavailable" }));
   await region("44", "230"); await page.getByText(/^경계 자료를 불러오지 못했습니다/).waitFor();
   assert.equal((await save()).selection.boundary, undefined); passed.push("boundary-failure-keeps-resource-list");

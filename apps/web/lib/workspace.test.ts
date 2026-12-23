@@ -10,7 +10,7 @@ test("빈 자료를 실측 0이나 지역 예측으로 채우지 않는다", () 
   const d = createDraft(true);
   assert.equal(d.expected, null); assert.equal(d.outcome.actual, null);
   assert.equal(outcomeComparison(d), null);
-  assert.throws(() => recordDecision(d, d.plans[0].id, "선택", "운영팀"), /가정과 근거/);
+  assert.throws(() => recordDecision(d, d.plans[0].id, "선택", "운영팀"), /예상 입장 건수와 그 근거/);
 });
 test("결정 당시 입력을 보존하고 준비 정보 변경을 표시한다", () => {
   const d = prepared(), saved = recordDecision(d, d.plans[0].id, "예산 범위 충족", "운영팀");
