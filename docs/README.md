@@ -59,6 +59,7 @@ summary: "pickDday의 제품 기준, 두 축제 흐름, 데이터 연결과 구�
 
 - [멈춰 두기와 다시 켜기](ops/park-and-resume.md) — 2026-11-23부터 운영 Pod 0개. 보존한 것, 다시 켜기 전 점검과 순서
 - [WSL 개발환경](ops/wsl-development.md)
+- [보안 점검](ops/security-check.md) — 일회용 공개 모드 앱의 취약점 점검을 로컬에서 실행하는 방법과 판정
 
 - [Analytics and search connection runbook](ops/seo-analytics-connection.md) — the console steps that remain after deployment; the app carries no measurement or consent-purpose ID
 

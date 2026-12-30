@@ -1,0 +1,12 @@
+**
+!apps/web
+!tools
+!infra
+!tests/security
+**/.env
+**/.env.*
+**/node_modules
+**/.next
+**/*.db*
+**/*.sqlite*
+**/__pycache__
